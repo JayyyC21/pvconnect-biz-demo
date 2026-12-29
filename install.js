@@ -68,7 +68,7 @@
       <div class="gd-body">${body}</div>
       ${framed ? '<p class="gd-note">Bản đang mở trong Claude chưa cài được. Cách này dùng khi demo có địa chỉ web riêng.</p>' : ''}
       <button type="button" class="gd-skip" data-gd="skip">${pick || framed ? 'Đóng' : 'Để sau, xem trên trình duyệt'}</button></div>
-      ${!framed && (m === 'ios' || m === 'android') ? `<i class="gd-arrow ${m}" aria-hidden="true">${IC.more}</i>` : ''}`;
+      ${!framed && (m === 'ios' || m === 'android') ? `<i class="gd-arrow ar-${m}" aria-hidden="true">${IC.more}</i>` : ''}`;
     document.body.append(box); offerInstall(); box.firstElementChild.focus();
     box.addEventListener('click', async e => {
       if (e.target === box) return close();

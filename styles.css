@@ -324,7 +324,7 @@ button.entry:hover{border-color:#fff;background:rgba(255,255,255,.86)}button.ent
 .gd-skip{display:block;min-height:44px;margin:12px 0 0 auto;font-size:15px;color:var(--ink2)}
 .gd-ok{text-align:center;padding:24px 0 4px}.gd-ok svg{width:44px;height:44px;margin:0 auto 10px;display:block}
 .gd-arrow{position:fixed;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--yel);box-shadow:0 4px 14px rgba(28,52,74,.3);animation:gdN 1.6s ease-in-out infinite}
-.gd-arrow.ios{left:calc(26% - 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.gd-arrow.android{right:10px;top:calc(env(safe-area-inset-top,0px) + 6px);rotate:180deg}
+.gd-arrow.ar-ios{left:calc(26% - 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.gd-arrow.ar-android{right:10px;top:calc(env(safe-area-inset-top,0px) + 6px);rotate:180deg}
 @keyframes gdUp{from{transform:translateY(40px);opacity:0}}@keyframes gdDown{from{transform:translateY(-40px);opacity:0}}@keyframes gdN{50%{transform:translateY(6px)}}
 @media (min-width:768px){
   .glass{border-radius:24px;padding:24px}
