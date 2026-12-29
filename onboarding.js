@@ -101,7 +101,7 @@ FLOWS['mtk-ky-so'] = {
     { t: 'Bước 3: tải lên hợp đồng', d: 'Khách chọn lại tệp đã ký trên điện thoại.', h: ['Bấm Tải lên'], a: ['ot-hdks'], st: { screen: 'o-ks3' } },
     { t: 'Chọn tệp đã ký', d: 'Đây là màn chọn tệp có sẵn của điện thoại.', h: ['Chọn tệp ' + O_TEP], a: ['o-tep-ok'], st: { screen: 'o-tep', tuMan: 'o-ks3', o: { ...O_K, dang: 'hdks' } } },
     { t: 'Kiểm tra và gửi', d: 'Cam kết nằm ngay trên nút Tiếp tục.', h: ['Bấm Tiếp tục'], a: ['o-ks3-ok'], st: { screen: 'o-ks3', o: { ...O_K, ks: 2 } } },
-    { t: 'Hoàn tất', d: 'Khách biết khi nào có kết quả và nhận qua kênh nào.', h: ['Bấm Về trang chủ để kết thúc'], a: ['o-ve'], st: { screen: 'o-ht' } }
+    { t: 'Hoàn tất', d: 'Khách biết khi nào có kết quả và nhận qua kênh nào.', h: ['Bấm Về màn đăng nhập để kết thúc'], a: ['o-ve'], st: { screen: 'o-ht' } }
   ])
 };
 
@@ -131,8 +131,8 @@ MO_RONG.push(X => {
   const veBiz = t => btn('o-vebiz', 've', '◂ ' + t);
 
   Object.assign(SCREENS, {
-    'o-login': () => `<div class="scroll home o-login"><div class="hero"></div><div class="lg-top"><img src="assets/pvcombank.png" width="72" height="41" alt="PVcomBank">${btn('na', 'rd', pic('tainghe', 24), 'aria-label="Hỗ trợ"')}${btn('na', 'vn', ico('flag') + 'VN', 'aria-label="Ngôn ngữ: Tiếng Việt"')}</div>
-      <div class="dots"><i></i><i></i><i></i><i></i></div>
+    'o-login': () => `<div class="scroll home o-login">${X.banner('o-login')}<div class="lg-top"><img src="assets/pvcombank.png" width="72" height="41" alt="PVcomBank">${btn('na', 'rd', pic('tainghe', 24), 'aria-label="Hỗ trợ"')}${btn('na', 'vn', ico('flag') + 'VN', 'aria-label="Ngôn ngữ: Tiếng Việt"')}</div>
+      ${X.chamBn('o-login')}
       <div class="balance chao"><h2>Xin chào,</h2><p>Bạn chưa có tài khoản? ${btn('o-dangky', 'link', 'Đăng ký ngay')}</p>${btn('o-vao', 'cta main', 'Đăng nhập')}${btn('na', 'link gi', 'Quên mật khẩu?')}</div>
       <div class="tat3">${[['sotp', 'Lấy mã<br>Smart OTP'], ['dinhdanh', 'Định danh<br>tài khoản'], ['sinhtrac', 'Thu thập<br>sinh trắc học']].map(([i, t]) => btn(i === 'dinhdanh' ? 'o-ddtk' : 'na', '', `<i>${ico(i)}</i>${t}`)).join('')}</div>
       <div class="menu ic3">${[['hd1', 'Hướng dẫn sử dụng'], ['hd2', 'Đặt lịch hẹn giao dịch'], ['hd3', 'Tìm kiếm chi nhánh']].map(([i, t]) => btn('na', '', `${ico(i, 20)}<span>${t}</span>${I.right}`)).join('')}</div></div>`,
@@ -196,7 +196,7 @@ MO_RONG.push(X => {
       <h3 class="dam">Tải App đối tác, cung cấp CKS của PVCB</h3><div class="ba">${btn('o-misa', 'cta nhe', 'Misa')}${btn('na', 'cta nhe', 'VNPT')}${btn('na', 'cta nhe', 'Viettel')}</div><div class="tin dam2">${ico('infodam', 20)}<span>Quý khách cần có chữ ký số cá nhân trong tổ chức và Chữ ký số tổ chức để thực hiện ký kết hợp đồng</span></div></div><div class="bar one">${nut('o-ks2-ok', 'Xác nhận đã ký số')}</div>`,
     'o-ks3': () => { const t = X.S.o.ks === 2; return `<div class="scroll cf">${top('Ký số hợp đồng')}<p class="buoc">Bước 3: Tải lên hợp đồng đã ký số</p><div class="box kh"><b>Hợp đồng đã ký số</b><small>Định dạng: pdf</small>${t ? tep('hdks') : btn('ot-hdks', 'link', ico('tailen', 20) + 'Tải lên')}</div>
       ${t ? '<div class="cket">Bằng việc bấm vào nút tiếp tục Quý Khách xác nhận:<ul class="cham"><li>Đã đọc, hiểu và đồng ý với Điều khoản điều kiện mở tài khoản thanh toán trên kênh Ngân hàng số của Ngân hàng PVcomBank</li><li>Chữ ký số được ký trong "Giấy đề nghị kiêm hợp đồng mở và sử dụng tài khoản tổ chức" sẽ được sử dụng trong các giao dịch trực tuyến với Ngân hàng PVcomBank.</li></ul></div>' : ''}</div><div class="bar one">${t ? '' : btn('na', 'link xl', 'Xem lại hợp đồng')}${nut('o-ks3-ok', 'Tiếp tục', t)}</div>`; },
-    'o-ht': () => `<div class="scroll ok"><img class="lg" src="assets/pvcombank.png" width="113" height="64" alt="PVcomBank"><div class="paper"><img class="ck" src="assets/check.png" width="58" height="58" alt=""><h2>Hoàn tất ký số hợp đồng và mở tài khoản</h2><time>16:20 - 20/05/2026</time><p class="loi g">Chúc mừng Quý khách đăng ký mở tài khoản thanh toán thành công. PVcomBank sẽ thực hiện xác minh hồ sơ thông tin của Quý khách trong vòng tối đa 02 giờ làm việc và phản hồi kết quả thông qua Mail/SMS đã đăng ký.</p></div></div><div class="bar one plain">${nut('o-ve', 'Về trang chủ')}</div>`,
+    'o-ht': () => `<div class="scroll ok"><img class="lg" src="assets/pvcombank.png" width="113" height="64" alt="PVcomBank"><div class="paper"><img class="ck" src="assets/check.png" width="58" height="58" alt=""><h2>Hoàn tất ký số hợp đồng và mở tài khoản</h2><time>16:20 - 20/05/2026</time><p class="loi g">Chúc mừng Quý khách đăng ký mở tài khoản thanh toán thành công. PVcomBank sẽ thực hiện xác minh hồ sơ thông tin của Quý khách trong vòng tối đa 02 giờ làm việc và phản hồi kết quả thông qua Mail/SMS đã đăng ký.</p></div></div><div class="bar one plain">${nut('o-ve', 'Về màn đăng nhập')}</div>`,
 
     /* Kho ứng dụng và app đối tác: mô phỏng, không nhập được thông tin thật */
     'o-store': () => { const t = X.S.tai; return `<div class="scroll store">${cam}<div class="st-b">${veBiz('PVConnect BIZ')}</div><div class="st-h">${longmisa}<div><h1>MISA eSign</h1><p>Dịch vụ chữ ký số</p>${t === 2 ? btn('o-moapp', 'nhan', 'MỞ') : btn('o-nhan', 'nhan', 'NHẬN')}</div></div>
@@ -251,8 +251,10 @@ MO_RONG.push(X => {
     if (k !== 'o') return;
     switch (a) {
       /* Đăng nhập vào Trang chủ, ảnh đại diện ở Trang chủ đưa về lại đây. Nhớ người vừa đăng xuất để đăng nhập lại đúng người */
-      case 'o-vao': X.doiMay(S.nguoiCu || 'lap', S.nguoiCu ? 'c-home' : 'home', 'vao'); return false;
-      case 'o-avatar': { const duyet = S.screen === 'c-home'; X.doiMay('motk', 'o-login', 'ra'); if (duyet) X.S.nguoiCu = 'duyet'; return false; }
+      /* Luồng Mở tài khoản: khách chưa có tài khoản nên chưa đăng nhập được. Xem tự do, hoặc vừa đăng xuất từ Trang chủ, thì vào bình thường */
+      case 'o-vao': if (X.mode !== 'free' && !S.nguoiCu) { toast('Nút Đăng nhập chỉ dùng ở Xem tự do'); return true; }
+        X.doiMay(S.nguoiCu || 'lap', S.nguoiCu === 'duyet' ? 'c-home' : 'home', 'vao'); return false;
+      case 'o-avatar': { const duyet = S.screen === 'c-home'; X.doiMay('motk', 'o-login', 'ra'); X.S.nguoiCu = duyet ? 'duyet' : 'lap'; return false; }
       case 'o-ddtk': return di('o-dkkd');
       case 'o-dangky': return di('o-intro');
       case 'o-mo': sheet('o-loai'); return true;

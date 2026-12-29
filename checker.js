@@ -33,7 +33,7 @@ VAI.duyet.luong = (S, f) => {
 
 /* ---------- Luồng ---------- */
 const buocMoLenh = [
-  { t: 'Trang chủ người duyệt', d: 'Các yêu cầu chờ duyệt nằm ngay trên trang chủ.', h: ['Bấm Xem tất cả'], a: ['c-xemtat'], st: { screen: 'c-home' } },
+  { t: 'Trang chủ người duyệt', d: 'Nút Phê duyệt luôn có ở thanh dưới, trang chủ báo số giao dịch đang chờ.', h: ['Bấm Phê duyệt ở thanh dưới'], a: ['c-nav-pd'], st: { screen: 'c-home' } },
   { t: 'Quản lý phê duyệt', d: 'Yêu cầu được gom theo từng loại dịch vụ.', h: ['Bấm Thanh toán thuế'], a: ['ql-0'], st: { screen: 'c-ql' } },
   { t: 'Danh sách chờ duyệt', d: 'Lệnh kế toán vừa tạo nằm trên cùng.', h: ['Bấm vào lệnh cần duyệt'], a: ['cx'], st: { screen: 'c-ds' } }
 ];
@@ -74,13 +74,14 @@ MO_RONG.push(X => {
 
   Object.assign(DS_KHAC, { 'c-ds': () => ds(cho()), 'c-nk': () => ds(X.kho.lenh.filter(l => l.tt === 'duyet' || l.tt === 'tuchoi')) });
   Object.assign(SCREENS, {
-    'c-home': () => `<div class="scroll home c-home"><div class="hero"></div><div class="hello-cho"></div><div class="dots hai"><i></i><i></i><i></i><i></i></div>
-      <div class="balance"><span>**** **** ****</span><strong>**** **** <u>VND</u></strong><div>${btn('na', 'y', ico('pd-saoke') + 'Sao kê')}${btn('na', 'g', ico('pd-qr') + 'Mã QR')}</div></div>
-      <div class="tat3">${[['sotp', 'Lấy mã<br>Smart OTP'], ['dinhdanh', 'Định danh<br>tài khoản'], ['sinhtrac', 'Thu thập<br>sinh trắc học']].map(([i, t]) => btn('na', '', `<i>${ico(i)}</i>${t}`)).join('')}</div>
+    'c-home': () => `<div class="scroll home c-home">${X.banner('c-home')}<div class="hello-cho"></div>${X.chamBn('c-home')}
+      <div class="balance"><span>${TAI_KHOAN[0].so}</span><strong>${money(TAI_KHOAN[0].du)} <u>VND</u></strong><div>${btn('na', 'y', ico('pd-saoke') + 'Sao kê')}${btn('na', 'g', ico('pd-qr') + 'Mã QR')}</div></div>
       <h3 class="sec">Giao dịch chờ duyệt ${btn('c-xemtat', 'link', 'Xem tất cả')}</h3>
-      <div class="menu cho3">${[['muiten', 'Chuyển khoản liên ngân hàng'], ['nganhang', 'Chuyển khoản trong PVcomBank'], ['vayl', 'Thanh toán lương']].map(([i, t]) => btn('na', '', `${ico(i, 20)}<span>${t}</span>${I.right}`)).join('')}</div>
-      <div class="menu ic3">${[['hd1', 'Hướng dẫn sử dụng'], ['hd2', 'Đặt lịch hẹn giao dịch'], ['hd3', 'Tìm kiếm chi nhánh']].map(([i, t]) => btn('na', '', `${ico(i, 20)}<span>${t}</span>${I.right}`)).join('')}</div></div>
-      <div class="hh">${btn('o-avatar', 'ava', '<img src="assets/avatar.png" width="40" height="40" alt="">', 'aria-label="Về màn đăng nhập"')}<div class="hh-t"><p class="c">Xin chào<b>${VAI.duyet.nguoi}</b></p><p class="d">**** **** ****<b>**** **** <u>VND</u></b></p></div>
+      <div class="cho4"><p>Quý khách có <b>${420 + X.kho.lenh.filter(l => l.moi && l.tt === 'cho').length} giao dịch</b> đang chờ được phê duyệt</p>
+        ${[['muiten', 'Chuyển khoản liên ngân hàng', 99], ['nganhang', 'Chuyển khoản trong PVcomBank', 10], ['vayl', 'Thanh toán lương', 10]].map(([i, t, n]) => btn('na', '', `${ico(i, 20)}<span>${t}</span><em>${n}</em>${I.right}`)).join('')}
+        <div class="cho4-c">Cập nhật lúc <b>16:20:00</b>${btn('na', '', ico('guilai', 20), 'aria-label="Cập nhật lại"')}</div></div>
+      <div class="menu ic3">${[['vayl', 'Tỷ giá'], ['laisuat', 'Lãi suất tiền gửi'], ['hd1', 'Hướng dẫn']].map(([i, t]) => btn('na', '', `${ico(i, 20)}<span>${t}</span>${I.right}`)).join('')}</div></div>
+      <div class="hh">${btn('o-avatar', 'ava', '<img src="assets/avatar.png" width="40" height="40" alt="">', 'aria-label="Về màn đăng nhập"')}<div class="hh-t"><p class="c">Xin chào<b>${VAI.duyet.nguoi}</b></p><p class="d">${TAI_KHOAN[0].so}<b>${money(TAI_KHOAN[0].du)} <u>VND</u></b></p></div>
         <div class="hh-a"><div class="c">${btn('na', 'rd', pic('tainghe', 24), 'aria-label="Hỗ trợ"')}${btn('na', 'rd', pic('chuong', 24) + '<em>99+</em>', 'aria-label="Thông báo"')}</div>
         <div class="d">${btn('na', 'rd v', ico('pd-saoke'), 'aria-label="Sao kê"')}${btn('na', 'rd', ico('pd-qr'), 'aria-label="Mã QR"')}</div></div></div>${nav(0)}`,
 

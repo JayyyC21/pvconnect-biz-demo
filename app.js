@@ -4,6 +4,7 @@
   const $ = (q, r = document) => r.querySelector(q);
   let flowId = 'thue', F = FLOWS.thue, N = F.steps.length;
   let vai = 'lap'; // vai đang cầm điện thoại, xem VAI trong data.js
+  const TU_DO = 'mtk-ho-so'; // Xem tự do bắt đầu ở màn đăng nhập
   const setFlow = id => { flowId = id; F = FLOWS[id]; N = F.steps.length; vai = F.vai || 'lap'; };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const isPhone = () => matchMedia('(max-width: 767px)').matches;
@@ -80,10 +81,14 @@
   /* ---------- Các màn ---------- */
   const order = () => S.order || { id: 'FT' + GIAO_DICH.ma, items: S.picked.slice(), acc: S.acc, total: total() };
   const noiDungThue = ds => { const l = (ds || order().items).map(item); return [['Loại thuế', NHOM_THUE[loaiOf(l[0])].loaiThue], ['Nội dung', l.map(k => noiDungKhoan(k.ma, kyOf(k), k.no, loaiOf(k)))]]; };
+  /* Banner Trang chủ: bốn ảnh trên Figma "Homepage", vuốt ngang, hết ảnh cuối thì quay lại ảnh đầu và ngược lại */
+  const BN = { home: 0, 'c-home': 1, 'o-login': 0 };
+  const banner = m => `<div class="hero" data-bn="${m}"><div class="ray" style="transform:translateX(${-(BN[m] + 1) * 100}%)">${[4, 1, 2, 3, 4, 1].map(i => `<i style="background-image:url(assets/banner-${i}.jpg)"></i>`).join('')}</div></div>`;
+  const chamBn = m => `<div class="dots" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i === BN[m] ? ' class="on"' : ''}></i>`).join('')}</div>`;
   const SCREENS = {
-    home: () => `<div class="scroll home"><div class="hero"></div>
+    home: () => `<div class="scroll home">${banner('home')}
       <div class="hello-cho"></div>
-      <div class="dots"><i></i><i></i><i></i><i></i></div>
+      ${chamBn('home')}
       <div class="balance"><span>${TAI_KHOAN[0].so}</span><strong>${money(TAI_KHOAN[0].du)} <u>VND</u></strong>
         <div>${btn(NA, 'y', pic('chuyen', 24) + 'Chuyển tiền')}${btn(NA, 'g', pic('maqr', 24) + 'Mã QR')}</div></div>
       <h3 class="sec">Sản phẩm &amp; dịch vụ ${btn(NA, 'link', 'Tuỳ chỉnh')}</h3>${shortcuts(DICH_VU_TRANG_CHU)}
@@ -692,8 +697,8 @@
     const cu = $('#left .b-ds')?.scrollTop || 0;
     $('#left').innerHTML = `<div class="b-hd">${ctl('overview', 'up', I.back + 'Tổng quan')}${ctl('restart', 'q', 'Bắt đầu lại')}</div><h1>${flow ? DICH_VU_DEMO[VAI[vai].dv].ten : 'Xem tự do'}</h1>${flow ? `<div class="b-ds">${dsLuong()}</div>` : '<p class="note">Bấm tuỳ ý như trong app thật.</p>'}`;
     $('#ben').className = flow ? '' : 'tu-do';
-    const tab = $('#demo-tab'); tab.innerHTML = het && flow ? 'Đã xong' : VAI[vai].ten; tab.className = het && flow ? 'het' : VAI[vai].mau;
-    tab.setAttribute('aria-label', het && flow ? 'Đã xong luồng. Mở bảng điều hướng demo' : `Mở bảng điều hướng demo, đang xem ${VAI[vai].ten}`);
+    const tab = $('#demo-tab'); const tenTab = !flow && vai === 'motk' ? 'Xem tự do' : VAI[vai].ten; tab.innerHTML = het && flow ? 'Đã xong' : tenTab; tab.className = het && flow ? 'het' : VAI[vai].mau;
+    tab.setAttribute('aria-label', het && flow ? 'Đã xong luồng. Mở bảng điều hướng demo' : `Mở bảng điều hướng demo, đang xem ${tenTab}`);
     const r = $('#right'), tiep = nutTiep(), kind = flow ? 'flow' : 'free' + vai + tiep;
     tab.classList.toggle('bao', !!tiep); if (tiep && !flow && isPhone() && tab.dataset.da !== S.screen) { tab.dataset.da = S.screen; after(900, () => toast('Bấm nút ở mép phải để sang vai kế tiếp')); }
     if (flow || r.dataset.kind !== kind) r.innerHTML = flow ? thePhai() : phamVi();
@@ -749,6 +754,27 @@
     $('#device').style.zoom = isPhone() && innerWidth < 360 ? innerWidth / 360 : '';
   }
 
+  /* Vuốt banner Trang chủ sang hai bên, bằng ngón tay hoặc kéo chuột */
+  let vuot = null;
+  const datRay = (r, vt, muot) => { r.style.transition = muot ? 'transform .34s cubic-bezier(.32,.72,0,1)' : 'none'; r.style.transform = `translateX(${vt * -100}%)`; };
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest?.('.hero[data-bn]'); if (!h || busy || (e.pointerType === 'mouse' && e.button)) return;
+    const r = $('.ray', h), m = h.dataset.bn; datRay(r, BN[m] + 1);
+    vuot = { h, r, m, id: e.pointerId, x: e.clientX, y: e.clientY, w: h.getBoundingClientRect().width, d: 0, ngang: false, luc: performance.now() };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!vuot || e.pointerId !== vuot.id) return; const d = e.clientX - vuot.x;
+    if (!vuot.ngang) { if (Math.abs(e.clientY - vuot.y) > 10 && Math.abs(e.clientY - vuot.y) > Math.abs(d)) { vuot = null; return; } if (Math.abs(d) < 6) return; vuot.ngang = true; }
+    vuot.d = Math.max(-1, Math.min(1, d / vuot.w)); datRay(vuot.r, BN[vuot.m] + 1 - vuot.d);
+  });
+  const thaBn = () => {
+    if (!vuot) return; const { h, r, m, d, luc } = vuot; vuot = null; if (!d) return;
+    const qua = Math.abs(d) > .22 || (Math.abs(d) > .05 && performance.now() - luc < 260) ? -Math.sign(d) : 0, vt = BN[m] + 1 + qua;
+    BN[m] = (BN[m] + qua + 4) % 4; datRay(r, vt, true);
+    h.parentElement.querySelectorAll('.dots i').forEach((i, n) => i.classList.toggle('on', n === BN[m]));
+  };
+  addEventListener('pointerup', thaBn); addEventListener('pointercancel', thaBn);
+
   /* Vuốt tấm trượt xuống để đóng, như app thật */
   let keo = null;
   document.addEventListener('pointerdown', e => {
@@ -782,9 +808,9 @@
       if (a === 'dan') { datSang(true); menu(false); jump(step); return save(); }
       if (a.startsWith('luong-')) { const cu = vai; setFlow(a.slice(6)); open('flow'); if (vai !== cu) lopVai(); return; }
       if (a.startsWith('vao-')) { menu(false); return vao(a.slice(4)); }
-      if (a === 'free') { setFlow('thue'); return open('free'); }
+      if (a === 'free') { setFlow(TU_DO); return open('free'); }
       if (a === 'overview') return open(null);
-      if (a === 'restart') { if (mode === 'free') setFlow('thue'); if (cho || mode === 'free') kho = khoMoi(); else giuXet = true; return open(mode, 0, cho); }
+      if (a === 'restart') { if (mode === 'free') setFlow(TU_DO); if (cho || mode === 'free') kho = khoMoi(); else giuXet = true; return open(mode, 0, cho); }
       if (a === 'menu') return menu(true);
       if (a === 'menu-x') return menu(false);
       if (a === 'guide') return window.bizGuide.show();
@@ -842,13 +868,13 @@
     if (e.key === 'ArrowRight' && step < N - 1) { datSang(true); jump(step + 1); save(); }
     if (e.key === 'ArrowLeft' && step) { datSang(true); jump(step - 1); save(); }
   });
-  addEventListener('hashchange', () => { const [m, id, v] = route(); const h = m === 'flow' && !id; if (m === mode && (m !== 'flow' || (h ? cho && v === vai : !cho && id === flowId))) return; const cu = vai; if (id) setFlow(id); else if (v) setFlow(DS_VAI[v][0][1][0]); else if (m === 'free') setFlow('thue'); open(m, 0, h); if (m && vai !== cu && mode === 'flow') lopVai(); });
+  addEventListener('hashchange', () => { const [m, id, v] = route(); const h = m === 'flow' && !id; if (m === mode && (m !== 'flow' || (h ? cho && v === vai : !cho && id === flowId))) return; const cu = vai; if (id) setFlow(id); else if (v) setFlow(DS_VAI[v][0][1][0]); else if (m === 'free') setFlow(TU_DO); open(m, 0, h); if (m && vai !== cu && mode === 'flow') lopVai(); });
   addEventListener('resize', fit);
 
   if (!framed && location.protocol.startsWith('http')) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.append(l); }
-  const X = { $, I, btn, pic, field, block, head, shHead, option, money, esc, item, kyOf, NHOM_THUE, noiDungThue, THU_NSNN, nguoiNop, SCREENS, SHEETS, MODALS, THEM, go, sheet, act, back, after, advance, toast, drawScreen, drawSheet, drawModal, refreshList, dan, timLenh, searchBox, phim, loaiOf, TRONG, get S() { return S; }, get kho() { return kho; }, get hist() { return hist; }, set hist(v) { hist = v; }, get flowId() { return flowId; }, get F() { return F; }, get mode() { return mode; }, get busy() { return busy; }, set busy(v) { busy = v; }, coDan: () => sang && dan(), sangVai: v => sangVai(v), doiMay, lopVai, typeIn };
+  const X = { $, I, btn, pic, banner, chamBn, field, block, head, shHead, option, money, esc, item, kyOf, NHOM_THUE, noiDungThue, THU_NSNN, nguoiNop, SCREENS, SHEETS, MODALS, THEM, go, sheet, act, back, after, advance, toast, drawScreen, drawSheet, drawModal, refreshList, dan, timLenh, searchBox, phim, loaiOf, TRONG, get S() { return S; }, get kho() { return kho; }, get hist() { return hist; }, set hist(v) { hist = v; }, get flowId() { return flowId; }, get F() { return F; }, get mode() { return mode; }, get busy() { return busy; }, set busy(v) { busy = v; }, coDan: () => sang && dan(), sangVai: v => sangVai(v), doiMay, lopVai, typeIn };
   MO_RONG.forEach(f => f(X));
-  const [first, fid, fv] = route(); if (fid) setFlow(fid); else if (fv) setFlow(DS_VAI[fv][0][1][0]);
+  const [first, fid, fv] = route(); if (first === 'free') setFlow(TU_DO); else if (fid) setFlow(fid); else if (fv) setFlow(DS_VAI[fv][0][1][0]);
   let at = 0; try { const [i, n] = (sessionStorage.getItem('biz-step') || '').split(':'); if (i === flowId) at = +n || 0; } catch { /* bỏ qua */ }
   open(first, first === 'flow' ? at : 0, first === 'flow' && !fid);
   window.__demo = { vao, get S() { return S; }, get busy() { return busy; }, get step() { return step; }, get flow() { return flowId; }, get goals() { return F.steps[step].a; }, get mode() { return mode; }, get dan() { return chiDan; }, get cho() { return cho; }, get kho() { return kho; }, get vai() { return vai; }, preset };
