@@ -3,7 +3,7 @@
 
 /* Trạng thái hồ sơ: d là các ô đã điền, hs là các khối đã có tệp, dang là khối đang chọn tệp */
 const O_DAU = () => ({ tep: 0, d: [], doc: 0, tick: 0, mh: '', hs: [], anh: 0, dang: '', cach: 'cc', ks: 0 });
-const O_ND = VAI.motk.nguoi, O_KT = 'Trần Văn B', O_TEP = 'Sample-File-1.pdf', O_CCCD = '001090000000', O_DC = CONG_TY.diaChi;
+const O_ND = VAI.motk.nguoi, O_KT = 'Nguyễn Văn B', O_TEP = 'Sample-File-1.pdf', O_CCCD = '001090000000', O_DC = CONG_TY.diaChi;
 /* nhom: chạm một ô trống thì demo điền hộ cả nhóm */
 const O_O = {
   sdt: ['Số điện thoại người kê khai', '0910000456', 'Nhập số điện thoại', 'dk'], email: ['Email người kê khai', 'nguyenvana@example.com', 'Nhập email', 'dk'],
@@ -169,11 +169,11 @@ MO_RONG.push(X => {
     'o-cam': () => { const s = X.S.cam === 'sau'; return `<div class="mayanh"><div class="bc"><p class="nhac">${s ? 'Lật thẻ và chụp mặt sau (mặt có mã QR và dãy ký tự MRZ)' : 'Ảnh bị mờ, hãy giữ chắc thiết bị'}</p><div class="khung">${the(s)}</div></div><h2>Chụp mặt ${s ? 'sau' : 'trước'} CCCD</h2><p>Đảm bảo hình ảnh rõ ràng, không bị<br>mất góc hoặc mờ nhòe</p><div class="nutcam" aria-hidden="true"><i><svg class="f" viewBox="0 0 24 24"><path fill="#fff" d="M13.500 2 5 13.500h5.500L9.500 22 19 9.500h-6z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-3-5.700M16 2.500v4.200h-4.200"/></svg></i><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.1"/></svg></i></div></div>`; },
 
     'o-vt': () => { const ct = (cv, sd, em) => `<dl>${[['Chức vụ', cv], ['Số điện thoại', sd], ['Email', em], ['Số CCCD', O_CCCD]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
-      const nd = ct('Đại diện pháp luật', '0910 000 456', 'nguyenvana@example.com'), kt = ct('Kế toán trưởng', '0910 000 123', 'nguoinhap@example.com'), mot = X.S.o.mh !== 'hai'; // một vai trò: người nhập cũng là người duyệt
+      const nd = ct('Đại diện pháp luật', '0910 000 456', 'nguyenvana@example.com'), kt = ct('Kế toán trưởng', '0910 000 123', 'nguoinhap@example.com');
       return `<div class="scroll cf">${tien(4)}<h1>Phân vai trò sử dụng dịch vụ ngân hàng điện tử</h1><p class="lead">Dịch vụ ngân hàng điện tử sẽ được tự động phân quyền theo thông tin Quý khách đã khai báo ở bước trước. Quý khách có thể thay đổi tại quầy giao dịch.</p>
       <div class="vtr"><h3>Người quản trị</h3><details><summary>${O_ND}${I.right}</summary>${nd}</details></div>
       <div class="vtr"><h3>Người duyệt</h3><p>Chọn ít nhất một người giữ vai trò Người duyệt</p><details class="vt-d"><summary>${O_ND}${I.right}</summary>${nd}</details></div>
-      <div class="vtr"><h3>Người nhập</h3><details><summary>${mot ? O_ND : O_KT}${I.right}</summary>${mot ? nd : kt}</details></div></div><div class="bar one">${nut('o-vt-ok', 'Tiếp tục')}</div>`; },
+      <div class="vtr"><h3>Người nhập</h3><details><summary>${O_KT}${I.right}</summary>${kt}</details></div></div><div class="bar one">${nut('o-vt-ok', 'Tiếp tục')}</div>`; },
 
     'o-cho': () => `<div class="scroll ok"><img class="lg" src="assets/pvcombank.png" width="113" height="64" alt="PVcomBank"><div class="paper"><img class="ck" src="assets/check.png" width="58" height="58" alt=""><h2>Người đại diện cần định danh để hoàn tất hồ sơ</h2><time>16:20 - 20/05/2026</time>
       <div class="loi"><p>Hồ sơ đăng ký của Quý khách đang ở trạng thái chờ định danh. Người đại diện pháp luật cần định danh trước <b>16:20 ngày 23/05/2026</b> để tiếp hoàn tất hồ sơ.</p><p>Nếu bạn là Người đại diện theo pháp luật, hãy thực hiện định danh ngay. Nếu không, vui lòng chia sẻ mã QR tải ứng dụng bên dưới để Người đại diện theo pháp luật thực hiện định danh.</p></div>${qr}</div></div>
