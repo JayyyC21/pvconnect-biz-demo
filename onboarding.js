@@ -124,6 +124,7 @@ MO_RONG.push(X => {
   const qr = (() => { let x = 7, s = ''; const n = 25, f = (r, c) => { const g = (a, b) => r >= a && r < a + 7 && c >= b && c < b + 7 ? (r === a || r === a + 6 || c === b || c === b + 6 || (r > a + 1 && r < a + 5 && c > b + 1 && c < b + 5)) : null; return g(0, 0) ?? g(0, n - 7) ?? g(n - 7, 0); };
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { x = (x * 73 + 41) % 1009; const v = f(r, c), vien = (r < 8 && (c < 8 || c > n - 9)) || (r > n - 9 && c < 8); if (v ?? (!vien && x % 2)) s += `M${c} ${r}h1v1h-1z`; }
     return `<svg class="f qrs" viewBox="0 0 ${n} ${n}" role="img" aria-label="Mã QR minh hoạ"><path fill="#0b0d0f" d="${s}"/></svg>`; })();
+  DUNG_CHUNG.qr = qr;
   const phimSo = `<div class="kbs"><p class="gyb">${btn('o-ma', 'gy', '124689', 'aria-label="Điền mã gợi ý 124689"')}</p><div aria-hidden="true">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', ''].map(c => `<i${c ? '' : ' class="x"'}>${c || ico('xoaso', 24)}</i>`).join('')}</div></div>`;
   const oMa = `<div class="otp" id="oma">${'<b></b>'.repeat(6)}</div>`;
   const longmisa = '<i class="misa-i" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M37 8C24 9 15 17 13 32l-3 8m3-8c8 1 16-3 18-10l-6 0 8-3c3-3 4-7 4-11M16 30c4-7 9-12 15-15"/><path d="M8 41c6-2 12 1 18-1"/></svg></i>';

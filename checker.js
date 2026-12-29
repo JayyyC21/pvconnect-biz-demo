@@ -27,8 +27,8 @@ const QUAN_LY = [['Thanh toán thuế'], ['Tài khoản trung tâm'], ['Nạp ti
   ['Chuyển tiền theo lô', 'chuyen'], ['Chuyển tiền quốc tế', 'quocte'], ['Thanh toán hoá đơn', 'hoadon'], ['Thanh toán hoá đơn định kỳ', 'hoadon'], ['Nộp thuế nội địa', 'thue'], ['Thanh toán lương', 'chuyen'], ['Tất toán tiền gửi', 'tiengui'], ['Cập nhật thông tin tiền gửi', 'tiengui'], ['Sao kê định kỳ', 'saokedk'], ['Mở tài khoản thanh toán', 'motk'], ['Nhận thông báo qua SMS', 'chuong'], ['Bán ngoại tệ', 'quocte']];
 
 VAI.duyet.luong = (S, f) => {
-  if (S.screen === 'c-tuchoi') return f.startsWith('tuchoi') ? f : 'tuchoi';
-  return ['c-ct', 'c-otp', 'c-kq'].includes(S.screen) ? (S.screen === 'c-ct' && f.startsWith('tuchoi') ? f : 'duyet') : null;
+  if (S.screen === 'c-tuchoi') return 'tuchoi';
+  return ['c-ct', 'c-otp', 'c-kq'].includes(S.screen) ? (S.screen === 'c-ct' && f === 'tuchoi' ? f : 'duyet') : null;
 };
 
 /* ---------- Luồng ---------- */
@@ -45,18 +45,15 @@ FLOWS.duyet = {
     { t: 'Xác thực Smart OTP', d: 'Quét khuôn mặt xong, mã được điền sẵn và có hạn dùng.', h: ['Bấm Xác nhận'], a: ['otp-ok'], st: { screen: 'c-otp' } },
     { t: 'Phê duyệt thành công', d: 'Đến đây tiền mới thật sự được trích.', h: [], a: [], st: { screen: 'c-kq' } }])
 };
-const luongTuChoi = (ma, ok) => ({
-  title: 'Từ chối lệnh', loai: ok ? 'Thành công' : 'Không thành công', vai: 'duyet', vao: 2, xetLenh: ok ? [5, 'tuchoi'] : [99, 'cho'],
-
-  groups: [['Tìm lệnh cần duyệt', 0, 2], ['Kiểm tra và từ chối', 3, 4], ['Kết quả', 5, 5]],
-  steps: danhSo(ma, [...buocMoLenh,
+/* Vào thẳng màn chi tiết có hai nút, không lặp lại phần tìm lệnh đã có ở luồng phê duyệt */
+FLOWS.tuchoi = {
+  title: 'Từ chối lệnh', vai: 'duyet', vao: 0, truoc: ['c-home', 'c-ql', 'c-ds'], xetLenh: [2, 'tuchoi'],
+  groups: [['Kiểm tra và từ chối', 0, 1], ['Kết quả', 2, 2]],
+  steps: danhSo('TC', [
     { t: 'Chi tiết giao dịch', d: 'Từ chối nằm dưới Phê duyệt, tách rõ hai quyết định.', h: ['Bấm Từ chối'], a: ['tuchoi'], cham: 1400, st: { screen: 'c-ct', lenh: 1 } },
     { t: 'Lý do từ chối', d: 'Bắt buộc nhập lý do để kế toán biết cần sửa gì.', h: ['Bấm ô lý do', 'Bấm Xác nhận'], a: ['lydo', 'tc-ok'], st: { screen: 'c-tuchoi', lydo: '' } },
-    ok ? { t: 'Đã từ chối', d: 'Lệnh chuyển sang nhật ký với trạng thái Từ chối.', h: [], a: [], st: { screen: 'c-nk', lydo: LY_DO } }
-      : { t: 'Từ chối không thành công', d: 'Thông báo đỏ cho biết lệnh chưa thay đổi.', h: [], a: [], st: { screen: 'c-ds', lydo: LY_DO } }])
-});
-FLOWS.tuchoi = luongTuChoi('TC', true);
-FLOWS['tuchoi-loi'] = luongTuChoi('TL', false);
+    { t: 'Đã từ chối', d: 'Lệnh chuyển sang nhật ký với trạng thái Từ chối.', h: [], a: [], st: { screen: 'c-nk', lydo: LY_DO, vuaTuChoi: true } }])
+};
 
 /* ---------- Màn hình ---------- */
 MO_RONG.push(X => {
@@ -118,7 +115,6 @@ MO_RONG.push(X => {
   MODALS.faceid = () => ({ tho: `<div class="shade on"></div><div class="fid" role="status"><svg class="fmat" width="80" height="80" viewBox="0 0 80 80" aria-hidden="true"><g class="goc"><path d="M11.700 27v-7.800a8.400 8.400 0 0 1 8.400-8.400h7.800M11.700 52.100v7.800a8.400 8.400 0 0 0 8.400 8.400h7.800M68.300 27v-7.800a8.400 8.400 0 0 0-8.400-8.400h-7.800M68.300 52.100v7.800a8.400 8.400 0 0 1-8.400 8.400h-7.800"/></g><g class="mat"><path d="M50.300 51.200a22 22 0 0 1-18.900 0M41.300 30.600v9.600a3.800 3.800 0 0 1-2.900 3.700l-.7.200M28.800 30.600V36M53 30.600V36"/></g><circle class="vong1" cx="40" cy="39.500" r="29"/><circle class="vong2" cx="40" cy="39.500" r="29"/><path class="dau" pathLength="1" d="m27 40.500 9 9 17.500-19"/></svg><b>Face ID</b></div>` });
 
   window.nhapLyDo = v => { X.S.lydo = v; const t = document.querySelector('#lydo'); if (!t) return; if (t.value !== v) t.value = v; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; document.querySelector('#ld-n').textContent = v.length; document.querySelector('[data-act="tc-ok"]').disabled = !v.trim(); };
-  const loi = t => { toast(t); document.querySelector('#toast').className = 'on ok loi'; document.querySelector('#toast').insertAdjacentHTML('afterbegin', '<i>×</i>'); };
   const dem = n => { const e = document.querySelector('#dem'); if (!e || n < 0) return; e.textContent = `0${n / 60 | 0}:${String(n % 60).padStart(2, '0')}`; after(1000, () => dem(n - 1)); };
   const quet = xong => { X.busy = true; X.S.modal = 'faceid'; drawModal(); after(900, () => document.querySelector('.fid')?.classList.add('quay')); after(1750, () => document.querySelector('.fid')?.classList.add('xong')); after(2450, () => { X.busy = false; X.S.modal = null; drawModal(); xong(); }); };
   DUNG_CHUNG.quet = quet;
@@ -131,7 +127,7 @@ MO_RONG.push(X => {
       case 'c-nav-pd': if (S.screen !== 'c-ql') go('c-ql', 'fade'); return true;
       case 'c-xemtat': return go('c-ql', 'fade') ?? true;
       case 'ql-0': S.q = ''; return go('c-ds') ?? true;
-      case 'c-nhatky': S.q = ''; S.lenh = null; go('c-nk', 'fwd', true); X.hist = ['c-home', 'c-ql']; return true;
+      case 'c-nhatky': S.vuaTuChoi = false; S.q = ''; S.lenh = null; go('c-nk', 'fwd', true); X.hist = ['c-home', 'c-ql']; return true;
       case 'pheduyet': quet(() => { go('c-otp'); dem(105); advance(); }); return false;
       case 'otp-ok': X.busy = true; el.classList.add('load'); el.innerHTML = '<i class="spin"></i>Đang phê duyệt';
         after(1200, () => { X.busy = false; lenh().tt = 'duyet'; go('c-kq', 'fwd', true); X.hist = ['c-home', 'c-ql']; advance(); }); return false;
@@ -140,9 +136,8 @@ MO_RONG.push(X => {
       case 'lydo': if (!X.dan() && S.lydo) { const t = document.querySelector('#lydo'); t.readOnly = false; t.focus(); return true; }
         { X.busy = true; let n = 0; const go1 = () => { n += 2; window.nhapLyDo(LY_DO.slice(0, n)); n < LY_DO.length ? after(45, go1) : (X.busy = false, advance()); }; go1(); } return false;
       case 'tc-ok': { X.busy = true; el.classList.add('load'); el.innerHTML = '<i class="spin"></i>Đang gửi';
-        const hong = X.flowId === 'tuchoi-loi';
-        after(900, () => { X.busy = false; const l = lenh(); if (!hong) { l.tt = 'tuchoi'; l.lydo = S.lydo; }
-          go(hong ? 'c-ds' : 'c-nk', 'fwd', true); X.hist = ['c-home', 'c-ql']; hong ? loi('Từ chối yêu cầu không thành công') : toast('Từ chối yêu cầu thành công', true); advance(); }); return false; }
+        after(900, () => { X.busy = false; const l = lenh(); l.tt = 'tuchoi'; l.lydo = S.lydo; S.vuaTuChoi = true;
+          go('c-nk', 'fwd', true); X.hist = ['c-home', 'c-ql']; toast('Từ chối yêu cầu thành công', true); advance(); }); return false; }
     }
   });
 });

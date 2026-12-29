@@ -236,10 +236,19 @@ const VAI = {
 };
 const DS_VAI = {
   lap: DS_LUONG,
-  duyet: [['Phê duyệt lệnh', ['duyet']], ['Từ chối lệnh', ['tuchoi', 'tuchoi-loi']]],
+  duyet: [['Phê duyệt lệnh', ['duyet']], ['Từ chối lệnh', ['tuchoi']]],
   motk: [['Đăng ký và nộp hồ sơ', ['mtk-ho-so']], ['Định danh trực tuyến', ['mtk-dinh-danh']], ['Ký số hợp đồng', ['mtk-ky-so']]]
 };
-['thue', 'truoc-ba-xe', 'truoc-ba-dat', 'tim-noi-dia', 'tim-xe', 'tim-dat'].forEach(k => { FLOWS[k].tiep = 'duyet'; });
+/* Mạch trình bày Nộp thuế: kế toán đi hết 4 luồng, rồi mới sang người duyệt. h tiêu đề, p lời, di nút chính, phu nút phụ */
+const KE_TIEP = {
+  thue: { h: 'Hết luồng thuế nội địa', p: 'Lệnh đã tạo và chờ người duyệt.', di: ['ke-truoc-ba-xe', 'Tiếp: Thanh toán lệ phí trước bạ'] },
+  'truoc-ba-xe': { h: 'Hết luồng lệ phí trước bạ', p: 'Lệnh đã tạo và chờ người duyệt.', di: ['ke-tim-noi-dia', 'Tiếp: Tìm kiếm mã định danh'] },
+  'tim-noi-dia': { h: 'Hết luồng tìm mã định danh', p: 'Lệnh đã tạo và chờ người duyệt.', di: ['ke-chung-tu', 'Tiếp: Tra cứu chứng từ thuế'] },
+  'chung-tu': { h: 'Hết phần việc của kế toán', p: 'Các lệnh vừa tạo đang chờ người duyệt.', di: ['ke-duyet', 'Chuyển sang người duyệt'] },
+  duyet: { h: 'Đã phê duyệt lệnh', p: 'Các lệnh nộp thuế khác được duyệt theo cùng cách này.', di: ['ke-tuchoi', 'Tiếp: Từ chối lệnh'] },
+  tuchoi: { h: 'Hết phần Nộp thuế', p: 'Đã xem đủ phần của kế toán và người duyệt.', di: ['mo-tai-khoan', 'Tiếp: Mở tài khoản'], phu: ['overview', 'Về tổng quan'] }
+};
+KE_TIEP['truoc-ba-dat'] = KE_TIEP['truoc-ba-xe']; KE_TIEP['tim-xe'] = KE_TIEP['tim-dat'] = KE_TIEP['tim-noi-dia']; KE_TIEP['chung-tu-nhieu'] = KE_TIEP['chung-tu'];
 
 /* Phạm vi xem tự do, theo dịch vụ và tính năng */
 const PHAM_VI = Object.entries(DICH_VU_DEMO).map(([dv, d]) => [d.ten, Object.keys(VAI).filter(v => VAI[v].dv === dv).flatMap(v => DS_VAI[v].map(([t, l]) => [t, l[0]]))]);

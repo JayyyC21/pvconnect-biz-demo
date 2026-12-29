@@ -14,7 +14,7 @@
   /* ---------- Trạng thái ---------- */
   const LOC0 = { tk: '', tu: '', den: '', st: '', sd: '' };
   const blank = () => ({ screen: 'home', sheet: null, modal: null, target: 'JF24686222', tab: 0, picked: [], ky: {}, q: '', acc: 0, accTmp: 0, kyType: null, kyVal: '', created: false, order: null, lenh: null, lydo: '', o: O_DAU(), otp: null, misa: null, cam: null, tai: 0, kind: 'noidia', found: false, gd: null, chon: [], fmt: 'thuong', tuMan: null, loc: { ...LOC0 }, locTmp: { ...LOC0 } });
-  let S = blank(), mode = null, step = 0, sub = 0, busy = false, hist = [];
+  let S = blank(), mode = null, step = 0, sub = 0, busy = false, hist = [], xong = null, daKet = false;
   /* chiDan: đang làm sáng bước tiếp. cho: đang ở chỗ chưa chọn luồng con. Cả hai tắt nghĩa là người xem tự thao tác */
   let chiDan = true, cho = false;
   /* sang: chỉ làm sáng nút khi người xem đã chọn đi theo một luồng. Bấm trực tiếp thì không sáng gì */
@@ -24,7 +24,8 @@
 
   let timers = [], run = 0;
   const after = (ms, fn) => { const r = run; timers.push(setTimeout(() => r === run && fn(), ms)); };
-  const stopTimers = () => { run++; timers.forEach(clearTimeout); timers = []; busy = false; };
+  const dongKet = () => { const e = $('#end-layer'); if (e) e.innerHTML = ''; };
+  const stopTimers = () => { run++; timers.forEach(clearTimeout); timers = []; busy = false; dongKet(); };
 
   /* Kho lệnh dùng chung cho hai vai. Lệnh kế toán vừa tạo (moi) hiện ngay ở máy người duyệt, và ngược lại */
   let kho = khoMoi();
@@ -58,7 +59,7 @@
     lich: '<img src="assets/lich.svg" width="20" height="20" alt="">',
     chep: '<img src="assets/chep.svg" width="20" height="20" alt="">',
     xong: '<svg class="f" viewBox="0 0 24 24"><path fill="#6BB61F" d="M15.993 10.222 11.375 14.840a.748.748 0 0 1-1.061 0L8.005 12.531a.750.750 0 0 1 1.060-1.061l1.780 1.779 4.087-4.088a.750.750 0 0 1 1.061 1.061ZM12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19Z"/></svg>',
-    warn: '<svg viewBox="0 0 32 28"><path d="M13.500 2.500a2.900 2.900 0 0 1 5 0l11.300 20a2.900 2.900 0 0 1-2.500 4.300H4.700a2.900 2.900 0 0 1-2.500-4.300z" fill="#f79431"/><path d="M16 10v7M16 21.500v.1" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></svg>'
+    warn: '<svg viewBox="0 0 32 28"><path d="M13.500 2.500a2.900 2.900 0 0 1 5 0l11.300 20a2.900 2.900 0 0 1-2.500 4.300H4.700a2.900 2.900 0 0 1-2.500-4.300z" fill="#f79431" stroke="none"/><path d="M16 10v7M16 21.500v.1" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></svg>'
   };
   const pic = (n, w) => `<img src="assets/${n}.png" width="${w}" height="${w}" alt="">`;
   const btn = (act, cls, html, extra = '') => `<button type="button" data-act="${act}" class="${cls}" ${extra}>${html}</button>`;
@@ -86,7 +87,7 @@
       <div class="balance"><span>${TAI_KHOAN[0].so}</span><strong>${money(TAI_KHOAN[0].du)} <u>VND</u></strong>
         <div>${btn(NA, 'y', pic('chuyen', 24) + 'Chuyển tiền')}${btn(NA, 'g', pic('maqr', 24) + 'Mã QR')}</div></div>
       <h3 class="sec">Sản phẩm &amp; dịch vụ ${btn(NA, 'link', 'Tuỳ chỉnh')}</h3>${shortcuts(DICH_VU_TRANG_CHU)}
-      <h3 class="sec">Giao dịch chờ duyệt</h3>${btn(NA, 'wait', `<i>${pic('dscho', 24)}</i>` + `<span>Quý khách có ${420 + kho.lenh.filter(l => l.moi && l.tt === 'cho').length} giao dịch đang chờ được phê duyệt</span>`)}
+      <h3 class="sec">Giao dịch chờ duyệt</h3>${btn(NA, 'wait', `<i>${pic('dscho', 24)}</i>` + `<span>Quý khách có ${420 + kho.lenh.filter(l => l.moi && l.tt === 'cho').length } giao dịch đang chờ được phê duyệt</span>`)}
       <div class="menu ic3">${[['vayl', 'Tỷ giá'], ['laisuat', 'Lãi suất tiền gửi'], ['hd1', 'Hướng dẫn']].map(([i, t]) => btn(NA, '', `<img src="assets/${i}.svg" width="20" height="20" alt=""><span>${t}</span>${I.right}`)).join('')}</div>
       </div>
       <div class="hh">${btn('o-avatar', 'ava', '<img src="assets/avatar.png" width="40" height="40" alt="">', 'aria-label="Về màn đăng nhập"')}
@@ -412,12 +413,12 @@
       case 'loc-ok': S.loc = { ...S.locTmp }; S.chon = S.chon.filter(i => dsChungTu().some(g => g.id === i)); sheet(null); refreshList(); return;
       case 'loc-xoa': S.locTmp = { ...LOC0 }; return drawSheet();
       case 'chonhet': { const l = dsChungTu().map(g => g.id); S.chon = l.every(i => S.chon.includes(i)) ? [] : l; refreshList(); return; }
-      case 'taict': S.fmt = 'thuong'; return sheet('taixuong');
+      case 'taict': S.tepXong = false; S.fmt = 'thuong'; return sheet('taixuong');
       case 'tai-ok': S.tuMan = S.screen; return go('luutep');
       case 'luu': {
         hist.pop(); go(S.tuMan, 'back', true);
         /* Bản có chữ ký số báo bằng hộp thoại kèm mật khẩu, không có toast. Bản thông thường chỉ báo bằng toast */
-        if (S.fmt !== 'kyso') return toast('Tải xuống chứng từ thành công', true);
+        if (S.fmt !== 'kyso') { S.tepXong = true; return toast('Tải xuống chứng từ thành công', true); }
         busy = true; after(420, () => { busy = false; S.modal = 'matkhau'; drawModal(); advance(); }); return false; }
       case 'chep': navigator.clipboard?.writeText(MAT_KHAU_TEP).catch(() => {}); return toast('Đã sao chép mật khẩu', true);
       case 'search': return dienTim();
@@ -440,7 +441,7 @@
       case 'khac': {
         const t = S.tuTim, k = S.kind; resetOrder(); S.found = false;
         hist = ['home', 'dichvuthue', 'loaithue', ...(t ? ['timloai'] : k === 'noidia' ? ['nhom'] : [])]; return go(t ? 'tim' : 'danhsach', 'fwd', true); }
-      case 'modal-ok':
+      case 'modal-ok': if (S.modal === 'matkhau') S.tepXong = true;
         if (S.modal === 'choduyet') { if (S.screen === 'mot') { S.modal = null; drawModal(); return back(); } S.picked = S.picked.filter(m => !dangCho().includes(m)); refreshList(); }
         S.modal = null; drawModal(); return;
       case 'back': return back();
@@ -503,7 +504,7 @@
   function lichSu(i) {
     const dau = NGA_RE.indexOf(preset(0).screen), h = NGA_RE.slice(0, Math.max(0, dau)).filter(c => c !== 'services');
     for (let n = 0; n <= i; n++) { const m = preset(n).screen, k = h.indexOf(m); if (k >= 0) h.length = k + 1; else h.push(m); }
-    h.pop(); return h;
+    h.pop(); return (F.truoc || []).concat(h);
   }
   function jump(i) {
     stopTimers(); chiDan = true; cho = false;
@@ -529,7 +530,7 @@
   }
   function dongVai() { clearTimeout(vaiT); const c = $('#vai-layer').firstElementChild; if (!c) return; c.classList.add('di'); setTimeout(() => c.remove(), reduced.matches ? 0 : 320); }
   /* Sang điện thoại của vai khác, mở ở màn đầu của vai đó, chưa chọn luồng */
-  function sangVai(v) { setFlow(DS_VAI[v][0][1][0]); if (mode === 'free') { open('free'); } else open('flow', 0, true); lopVai(); }
+  function sangVai(v) { const cu = vai; setFlow(DS_VAI[v][0][1][0]); if (mode === 'free') { open('free'); } else open('flow', 0, true); if (v !== cu) lopVai(); }
   /* Đăng nhập, đăng xuất: vẫn là một người trên một máy, vào thẳng màn đích, không hiện lớp chuyển vai */
   function doiMay(v, man, dir, truoc = []) {
     stopTimers(); setFlow(DS_VAI[v][0][1][0]);
@@ -537,7 +538,8 @@
     S = Object.assign(blank(), { screen: S.screen }); go(man, dir, true); hist = truoc; ghiDuongDan(); oNhap(); goal(); panels();
   }
   const cungDv = () => Object.keys(VAI).filter(v => VAI[v].dv === VAI[vai].dv);
-  const thanhVai = () => cungDv().length < 2 ? '' : `<div class="vai" role="group" aria-label="Đang xem điện thoại của ai">${cungDv().map(v => ctl('vai-' + v, VAI[v].mau, `<i>${VAI[v].chu}</i><span>${VAI[v].ten}</span>`, `aria-pressed="${v === vai}"`)).join('')}</div>`;
+  /* Mỗi vai là một mục trong khung dịch vụ, các luồng của vai nằm ngay dưới. Bấm tên vai thì về trang chủ của vai đó */
+  const mucVai = v => ctl('vai-' + v, 'mv ' + VAI[v].mau, `<i>${VAI[v].chu}</i><b>${VAI[v].ten}</b>${v === vai ? '<em>Đang xem</em>' : ''}`, v === vai ? 'aria-current="true"' : '');
 
   /* ---------- Bấm trực tiếp trên điện thoại: tìm xem đang ở luồng nào, bước nào ---------- */
   const NGA_RE = ['home', 'services', 'dichvuthue', 'loaithue'];
@@ -580,6 +582,7 @@
   function dinhVi(giuTuDo) {
     const f = luongCua();
     if (f && f !== flowId) { setFlow(f); step = 0; }
+    if (f && f !== xong) xong = null;
     const i = f || !cho ? buocTrung() : -1;
     cho = !f && (cho || i < 0); chiDan = !cho && i >= 0 && !giuTuDo; sub = 0;
     if (!cho) step = i >= 0 ? i : buocGan();
@@ -644,44 +647,69 @@
   function toast(t, ok) { const e = $('#toast'); e.innerHTML = (ok ? I.xong : '') + t; e.className = ok ? 'on ok' : 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
   const ctl = (a, cls, t, x = '') => `<button type="button" data-ctl="${a}" class="${cls}" ${x}>${t}</button>`;
 
-  /* Cột phải chỉ có một việc để đọc: đang ở đâu, điều cần để ý, bấm gì tiếp */
-  const stepInfo = () => { const s = F.steps[step]; return `<p class="count">Bước ${step + 1}/${N}</p><h2>${s.t}</h2><p class="note">${s.d}</p>${s.h.length ? `<p class="todo">${s.h[Math.min(sub, s.h.length - 1)]}</p>` : ''}`; };
-  const phamVi = () => `<h2>Phạm vi xem tự do</h2><div class="pv">${PHAM_VI.map(([t, l]) => `<section><h3>${t}${l ? '' : '<em>Sắp có</em>'}</h3>${l ? `<ul class="luong">${l.map(([x, id]) => `<li>${ctl('vao-' + id, '', `<b>${x}</b>${I.right}`)}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div><p class="note">Các dịch vụ khác có hiện trong app nhưng chưa mở được.</p>${nutTiep()}`;
+  /* Luồng đã xem tới bước cuối: đánh dấu trong danh sách, để người trình bày biết còn luồng nào */
+  const daXem = new Set();
+  const hetLuong = () => ketThuc() || (mode === 'flow' && S.screen === 'o-ht' ? 'mtk-ky-so' : null);
+  const nhomVai = l => { const co = l.some(([, id]) => FLOWS[id]?.vai === 'duyet'); return co ? ['lap', 'duyet'].map(v => [v, l.filter(([, id]) => (FLOWS[id].vai || 'lap') === v)]) : [[null, l]]; };
+  const phamVi = () => `<h2>Phạm vi xem tự do</h2><div class="pv">${PHAM_VI.map(([t, l]) => `<section><h3>${t}${l ? '' : '<em>Sắp có</em>'}</h3>${nhomVai(l).map(([v, m]) => `${v ? mucVai(v) : ''}<ul class="luong">${m.map(([x, id]) => `<li>${ctl('vao-' + id, '', `<b>${x}</b>${I.right}`)}</li>`).join('')}</ul>`).join('')}</section>`).join('')}</div><p class="note">Các dịch vụ khác có hiện trong app nhưng chưa mở được.</p>${nutTiep()}`;
   const pager = () => `<div class="pager">${ctl('prev', 'pg', I.back, `aria-label="Bước trước" title="Bước trước (phím ←)" ${step ? '' : 'disabled'}`)}${ctl('next', 'pg', I.right, `aria-label="Bước tiếp" title="Bước tiếp (phím →)" ${step < N - 1 ? '' : 'disabled'}`)}</div>`;
-  /* Cột trái chỉ để định vị: 4 chặng thay cho danh sách 20 bước */
-  const stages = () => `<ol class="stages">${F.groups.map(([t, a, b]) => {
-    const st = step > b ? 'done' : step >= a ? 'cur' : '', n = b - a + 1;
-    return `<li>${ctl('step-' + a, st, `<b>${t}</b>${st === 'cur' ? `<span class="prog" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${a + i <= step ? ' class="on"' : ''}></i>`).join('')}</span>` : ''}`, st === 'cur' ? 'aria-current="step"' : '')}</li>`;
-  }).join('')}</ol>`;
-  /* Trên điện thoại chỉ hiện chặng đang xem, cùng thanh tiến độ với bản web */
-  const stageLine = () => { const [t, a, b] = F.groups.find(g => step <= g[2]); return `<div class="stage-line"><b>${t}</b><span class="prog" aria-hidden="true">${Array.from({ length: b - a + 1 }, (_, i) => `<i${a + i <= step ? ' class="on"' : ''}></i>`).join('')}</span></div>`; };
   /* Bốn luồng con của Nộp thuế. Luồng đang xem mở ra các chặng theo mạch */
-  const dsLuong = chang => `<ul class="luong">${DS_VAI[vai].map(([t, l]) => {
-    const on = !cho && l.includes(flowId);
-    return `<li class="${on ? 'on' : ''}">${ctl('luong-' + l[0], '', `<b>${t}</b>${I.right}`, on ? 'aria-current="true"' : '')}${on ? `${l.length > 1 ? `<div class="loai" role="group" aria-label="Loại">${l.map(id => ctl('luong-' + id, '', FLOWS[id].loai, `aria-pressed="${id === flowId}"`)).join('')}</div>` : ''}${chang ? stages() : ''}` : ''}</li>`;
-  }).join('')}</ul>`;
+  const dsLuong = () => cungDv().map(v => `${cungDv().length > 1 ? mucVai(v) : ''}<ul class="luong">${DS_VAI[v].map(([t, l]) => {
+    const on = !cho && l.includes(flowId), qua = l.some(id => daXem.has(id));
+    return `<li class="${on ? 'on' : ''}">${ctl('luong-' + l[0], '', `<b>${t}</b>${qua ? '<em class="qua">Đã xem</em>' : ''}${I.right}`, on ? 'aria-current="true"' : '')}${on ? `${l.length > 1 ? `<div class="loai" role="group" aria-label="Loại">${l.map(id => ctl('luong-' + id, '', FLOWS[id].loai, `aria-pressed="${id === flowId}"`)).join('')}</div>` : ''}` : ''}</li>`;
+  }).join('')}</ul>`).join('');
   /* Làm xong phần của một vai khi đang tự bấm: đưa sẵn nút sang vai kế tiếp */
-  const nutTiep = () => { const n = S.screen === 'thanhcong' ? 'duyet' : null; return n ? ctl((dan() ? 'luong-' : 'vai-') + n, 'p tiep-vai', 'Chuyển sang ' + VAI[n].ten.toLowerCase()) : ''; };
+  const nutTiep = () => {
+    if (mode !== 'flow') return S.screen === 'thanhcong' ? ctl('vai-duyet', 'p tiep-vai', 'Chuyển sang ' + VAI.duyet.ten.toLowerCase()) : '';
+    const k = KE_TIEP[ketThuc() || xong]; return k ? ctl(k.di[0], 'p tiep-vai', k.di[1]) : '';
+  };
+  /* Nộp thuế trình bày liền mạch: hết một luồng thì hiện thẻ dẫn sang luồng kế, bấm ra ngoài thẻ để ở lại màn đang xem.
+     Mở tài khoản không có thẻ này */
+  const ketThuc = () => mode !== 'flow' || VAI[vai].dv !== 'thue' ? null
+    : S.screen === 'thanhcong' ? luongCua() : S.screen === 'c-kq' ? 'duyet' : S.screen === 'c-nk' && S.vuaTuChoi ? 'tuchoi'
+    : S.tepXong && ['tracuu', 'chitietgd'].includes(S.screen) ? luongCua() : null;
+  function henKet() {
+    const f = ketThuc(); if (!f || !KE_TIEP[f]) return;
+    if (xong !== f) { xong = f; daKet = false; }
+    if (daKet || S.sheet || S.modal) return;
+    after(S.tepXong ? 1900 : 3200, () => { if (daKet || S.sheet || S.modal || ketThuc() !== f) return; daKet = true; menu(false); veKet(KE_TIEP[f]); });
+  }
+  function veKet(k) {
+    clearGoal();
+    $('#end-layer').innerHTML = `<div class="end" data-ctl="ket-x"><div role="dialog" aria-label="${k.h}" data-ctl="ket-giu"><h2>${k.h}</h2><p>${k.p}</p>${ctl(k.di[0], 'p', k.di[1])}${k.phu ? ctl(k.phu[0], 's', k.phu[1]) : ''}</div></div>`;
+  }
+  /* Phần hướng dẫn: đang ở đâu, điều cần để ý, bấm gì tiếp. Số bước và nút lùi, tới nằm cùng một hàng cố định, chữ dài ngắn không làm nút nhảy chỗ */
+  const thanhChang = () => `<div class="b-tc">${F.groups.map(([t, a, b]) => `<button type="button" data-ctl="step-${a}" style="flex:${b - a + 1}" title="${t}" aria-label="Tới phần ${t}"><i style="width:${Math.max(0, Math.min(1, (step - a + 1) / (b - a + 1))) * 100}%"></i></button>`).join('')}</div>`;
+  const theBuoc = () => { const s = F.steps[step]; return `<div class="b-hd"><p class="count">Bước ${step + 1}/${N}</p>${pager()}</div>${thanhChang()}<div class="now" aria-live="polite"><h2>${s.t}</h2><p class="note">${s.d}</p>${s.h.length ? `<p class="todo">${s.h[Math.min(sub, s.h.length - 1)]}</p>` : ''}</div>`; };
   const thePhai = duoi => thePhai0(duoi) + nutTiep();
-  const thePhai0 = duoi => cho ? `<div class="now"><h2>Chọn việc cần làm</h2><p class="note">Bấm thẳng trên điện thoại, hoặc chọn một luồng ${duoi ? 'bên dưới' : 'ở bên cạnh'}.</p></div>`
-    : chiDan ? `<div class="now" aria-live="polite">${stepInfo()}</div>${pager()}`
+  const thePhai0 = duoi => cho ? `<div class="now"><h2>Chọn việc cần làm</h2><p class="note">Bấm thẳng trên điện thoại, hoặc chọn một luồng ${duoi ? 'bên dưới' : 'ở trên'}.</p></div>`
+    : chiDan ? theBuoc()
     : `<div class="now"><h2>Đang tự thao tác</h2><p class="note">Cứ bấm tiếp như trong app thật.</p></div>${ctl('dan', 'gd-copy', 'Quay lại chỉ dẫn')}`;
   function panels() {
-    const flow = mode === 'flow';
-    $('#left').innerHTML = `<div class="glass">${ctl('overview', 'up', I.back + 'Tổng quan')}<h1>${flow ? DICH_VU_DEMO[VAI[vai].dv].ten : 'Xem tự do'}</h1>${flow ? dsLuong(true) : '<p class="note">Bấm tuỳ ý như trong app thật.</p>'}
-      <div class="foot">${ctl('restart', 'q', 'Bắt đầu lại')}</div></div>`;
-    $('#vai-bar').innerHTML = thanhVai();
-    const tab = $('#demo-tab'); tab.textContent = VAI[vai].ten; tab.className = VAI[vai].mau;
-    const r = $('#right'), tiep = nutTiep(), kind = flow ? 'flow' : 'free' + tiep;
+    const flow = mode === 'flow', het = hetLuong();
+    if (het) daXem.add(het); if (flow && !cho && chiDan && step === N - 1) daXem.add(flowId);
+    /* Bản web: mọi nội dung nằm một bên điện thoại. Trên là điều hướng, dưới là việc cần làm ở màn đang xem */
+    const cu = $('#left .b-ds')?.scrollTop || 0;
+    $('#left').innerHTML = `<div class="b-hd">${ctl('overview', 'up', I.back + 'Tổng quan')}${ctl('restart', 'q', 'Bắt đầu lại')}</div><h1>${flow ? DICH_VU_DEMO[VAI[vai].dv].ten : 'Xem tự do'}</h1>${flow ? `<div class="b-ds">${dsLuong()}</div>` : '<p class="note">Bấm tuỳ ý như trong app thật.</p>'}`;
+    $('#ben').className = flow ? '' : 'tu-do';
+    const tab = $('#demo-tab'); tab.innerHTML = het && flow ? 'Đã xong' : VAI[vai].ten; tab.className = het && flow ? 'het' : VAI[vai].mau;
+    tab.setAttribute('aria-label', het && flow ? 'Đã xong luồng. Mở bảng điều hướng demo' : `Mở bảng điều hướng demo, đang xem ${VAI[vai].ten}`);
+    const r = $('#right'), tiep = nutTiep(), kind = flow ? 'flow' : 'free' + vai + tiep;
     tab.classList.toggle('bao', !!tiep); if (tiep && !flow && isPhone() && tab.dataset.da !== S.screen) { tab.dataset.da = S.screen; after(900, () => toast('Bấm nút ở mép phải để sang vai kế tiếp')); }
-    if (flow || r.dataset.kind !== kind) r.innerHTML = `<div class="glass">${flow ? thePhai() : phamVi()}</div>`;
+    if (flow || r.dataset.kind !== kind) r.innerHTML = flow ? thePhai() : phamVi();
     r.dataset.kind = kind;
+    /* Màn thấp: danh sách luồng tự cuộn, hướng dẫn luôn đứng yên ở dưới */
+    const L = $('#left .b-ds'), dx = L && $('.luong>.on', L);
+    if (L) { L.scrollTop = cu; if (dx && L.scrollHeight > L.clientHeight + 2) { const o = dx.getBoundingClientRect(), k = L.getBoundingClientRect(); if (o.bottom > k.bottom) L.scrollTop += o.bottom - k.bottom + 8; else if (o.top < k.top) L.scrollTop -= k.top - o.top + 8; } }
+    henKet();
   }
   function menu(open) {
     const m = $('#demo-menu'); m.classList.toggle('open', open);
     if (!open) { m.innerHTML = ''; return; }
-    m.innerHTML = `<div class="shade on" data-ctl="menu-x"></div><div class="dm"><div class="grip"></div>${ctl('menu-x', 'ic dm-x', I.close, 'aria-label="Đóng"')}<p class="dm-v">${thanhVai() ? 'Đang xem điện thoại của' : VAI[vai].ten}</p>${thanhVai()}${mode === 'flow' ? `${!cho && chiDan ? stageLine() : ''}${thePhai(true)}${dsLuong()}` : phamVi()}
-      <div class="foot">${ctl('restart', 'q', 'Bắt đầu lại')}${ctl('overview', 'q', 'Tổng quan')}</div></div>`;
+    /* Cùng thứ tự với bản web: thoát và làm lại, đang ở bước nào, rồi tới các luồng để chuyển nhanh */
+    const flow = mode === 'flow';
+    m.innerHTML = `<div class="shade on" data-ctl="menu-x"></div><div class="dm" role="dialog" aria-label="Điều hướng demo"><div class="dm-h"><div class="grip"></div><div class="b-hd">${ctl('overview', 'up', I.back + 'Tổng quan')}${ctl('restart', 'q', 'Bắt đầu lại')}${ctl('menu-x', 'ic', I.close, 'aria-label="Đóng"')}</div></div>
+      <h1>${flow ? DICH_VU_DEMO[VAI[vai].dv].ten : 'Xem tự do'}</h1>${flow ? `<div class="dm-n">${thePhai(true)}</div>${dsLuong()}` : `<p class="note">Bấm tuỳ ý như trong app thật, hoặc vào nhanh một phần.</p>${phamVi()}`}</div>`;
   }
 
   function overview() {
@@ -691,7 +719,7 @@
         ${ctl('mo-tai-khoan', 'entry', '<b>Mở tài khoản</b><span>Một người nộp hồ sơ, định danh và ký số hợp đồng.</span><em>Bắt đầu</em>')}
         ${ctl('free', 'entry', '<b>Xem tự do</b><span>Bấm tuỳ ý trong cả hai dịch vụ, không có chỉ dẫn.</span><em>Mở app</em>')}
       </section>
-      <section class="guide web"><h2>Cách xem</h2><p>Bấm trực tiếp vào điện thoại như trong app thật.<br>Muốn được chỉ từng bước thì chọn một luồng ở bên cạnh.<br>Nộp thuế có hai người dùng, mỗi người một điện thoại. Đổi người ở thanh phía trên điện thoại.<br>Mở đường dẫn này trên điện thoại để xem app chiếm trọn trang.</p></section>
+      <section class="guide web"><h2>Cách xem</h2><p>Bấm trực tiếp vào điện thoại như trong app thật.<br>Muốn được chỉ từng bước thì chọn một luồng ở bên cạnh.<br>Nộp thuế có hai người dùng, mỗi người một điện thoại. Đổi người trong khung Nộp thuế.<br>Mở đường dẫn này trên điện thoại để xem app chiếm trọn trang.</p></section>
       <footer>Tên công ty, số tài khoản và số tiền trong demo là minh hoạ. Phần App Store và app MISA eSign là mô phỏng.</footer></div>`;
   }
 
@@ -701,8 +729,8 @@
   const save = () => { try { sessionStorage.setItem('biz-step', flowId + ':' + step); } catch { /* bỏ qua */ } };
   const ghiDuongDan = () => { try { history.replaceState(null, '', hashOf(mode)); } catch { /* bỏ qua */ } };
   let giuXet = false;
-  function open(m, at = 0, chuaChon = false) {
-    stopTimers(); menu(false); mode = m; cho = chuaChon; chiDan = !cho; datSang(m === 'flow' && !cho); hist = [];
+  function open(m, at = 0, chuaChon = false, goiY = true) {
+    stopTimers(); menu(false); mode = m; cho = chuaChon; chiDan = !cho; xong = null; daKet = false; datSang(m === 'flow' && !cho && goiY); hist = [];
     $('#overview').hidden = !!m; $('#stage').hidden = !m; document.body.dataset.mode = m || 'overview';
     if (location.hash !== hashOf(m)) try { location.hash = hashOf(m); } catch { /* bỏ qua */ }
     scrollTo(0, 0);
@@ -710,13 +738,13 @@
     $('#screens').innerHTML = ''; $('#sheet-layer').innerHTML = ''; $('#sheet-layer').classList.remove('open'); $('#screens').inert = false;
     fit();
     if (cho) { step = 0; S = blank(); S.screen = VAI[vai].man; drawModal(); drawScreen(); oNhap(); goal(); panels(); }
-    else if (m === 'flow') { step = 0; if (F.xetLenh && !giuXet) chonXet(); giuXet = false; jump(at); save(); if (isPhone()) after(500, () => toast('Cứ bấm như app thật, demo gợi ý khi cần')); }
+    else if (m === 'flow') { step = 0; if (F.xetLenh && !giuXet) chonXet(); giuXet = false; jump(at); save(); if (isPhone() && !at && goiY && vai !== 'duyet') after(500, () => toast('Cứ bấm như app thật, demo gợi ý khi cần')); }
     else { S = blank(); S.screen = VAI[vai].man; drawModal(); drawScreen(); panels(); }
   }
   function fit() {
     const w = $('#device-wrap');
-    const k = isPhone() ? 1 : Math.max(.6, Math.min(1, (innerHeight - 104) / 836));
-    w.style.setProperty('--k', k);
+    const k = isPhone() ? 1 : Math.max(.6, Math.min(1.15, (innerHeight - 64) / 836));
+    w.style.setProperty('--k', k); $('#stage').style.setProperty('--k', k);
     /* Máy hẹp hơn 360: thu nhỏ đều cả giao diện thay vì để chữ chèn nhau */
     $('#device').style.zoom = isPhone() && innerWidth < 360 ? innerWidth / 360 : '';
   }
@@ -724,7 +752,7 @@
   /* Vuốt tấm trượt xuống để đóng, như app thật */
   let keo = null;
   document.addEventListener('pointerdown', e => {
-    const t = e.target.closest('#sheet-layer.open .sheet'); if (!t || busy || !e.target.closest('.grab,.sh-head,h1') || e.target.closest('button')) return;
+    const t = e.target.closest('#sheet-layer.open .sheet,#demo-menu .dm'); if (!t || busy || !e.target.closest('.grab,.sh-head,.dm-h,h1') || e.target.closest('button')) return;
     keo = { t, y: e.clientY, d: 0, luc: performance.now(), k: t.getBoundingClientRect().height / t.offsetHeight || 1 };
   });
   document.addEventListener('pointermove', e => {
@@ -732,7 +760,7 @@
   });
   const thaKeo = () => {
     if (!keo) return; const { t, d, luc } = keo; keo = null; const nhanh = d / (performance.now() - luc) > .5;
-    t.style.transition = ''; t.offsetHeight; const nut = $('[data-act="close"].ic', t);
+    t.style.transition = ''; t.offsetHeight; const nut = $('[data-act="close"].ic,[data-ctl="menu-x"].ic', t);
     if (nut && (d > t.offsetHeight * .3 || (nhanh && d > 24))) { nut.click(); if (S.sheet) t.style.transform = ''; } else t.style.transform = '';
     const s = t.parentElement && $('.shade', t.parentElement); if (s) s.style.opacity = '';
   };
@@ -745,14 +773,18 @@
       if (c.disabled) return;
       const a = c.dataset.ctl;
       if (a === 'vai-x') return dongVai();
+      if (a === 'ket-giu') return;
+      if (a === 'ket-x') return dongKet();
+      /* Đi tiếp theo mạch: đang tự bấm thì giữ nguyên cách tự bấm, không bật gợi ý */
+      if (a.startsWith('ke-')) { const cu = vai, g = sang; setFlow(a.slice(3)); open('flow', 0, false, g); if (vai !== cu) lopVai(); return; }
       if (a === 'nop-thue' || a === 'mo-tai-khoan') { setFlow(a === 'nop-thue' ? 'thue' : 'mtk-ho-so'); return open('flow', 0, true); }
-      if (a.startsWith('vai-')) { const v = a.slice(4); menu(false); return v === vai ? undefined : sangVai(v); }
+      if (a.startsWith('vai-')) { const v = a.slice(4); menu(false); return sangVai(v); }
       if (a === 'dan') { datSang(true); menu(false); jump(step); return save(); }
       if (a.startsWith('luong-')) { const cu = vai; setFlow(a.slice(6)); open('flow'); if (vai !== cu) lopVai(); return; }
       if (a.startsWith('vao-')) { menu(false); return vao(a.slice(4)); }
       if (a === 'free') { setFlow('thue'); return open('free'); }
       if (a === 'overview') return open(null);
-      if (a === 'restart') { if (cho || mode === 'free') kho = khoMoi(); else giuXet = true; return open(mode, 0, cho); }
+      if (a === 'restart') { if (mode === 'free') setFlow('thue'); if (cho || mode === 'free') kho = khoMoi(); else giuXet = true; return open(mode, 0, cho); }
       if (a === 'menu') return menu(true);
       if (a === 'menu-x') return menu(false);
       if (a === 'guide') return window.bizGuide.show();
@@ -814,9 +846,10 @@
   addEventListener('resize', fit);
 
   if (!framed && location.protocol.startsWith('http')) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.append(l); }
-  MO_RONG.forEach(f => f({ $, I, btn, pic, field, block, head, shHead, option, money, esc, item, kyOf, NHOM_THUE, noiDungThue, THU_NSNN, nguoiNop, SCREENS, SHEETS, MODALS, THEM, go, sheet, act, back, after, advance, toast, drawScreen, drawSheet, drawModal, refreshList, dan, timLenh, searchBox, phim, loaiOf, TRONG, get S() { return S; }, get kho() { return kho; }, get hist() { return hist; }, set hist(v) { hist = v; }, get flowId() { return flowId; }, get F() { return F; }, get mode() { return mode; }, get busy() { return busy; }, set busy(v) { busy = v; }, coDan: () => sang && dan(), sangVai: v => sangVai(v), doiMay, lopVai }));
+  const X = { $, I, btn, pic, field, block, head, shHead, option, money, esc, item, kyOf, NHOM_THUE, noiDungThue, THU_NSNN, nguoiNop, SCREENS, SHEETS, MODALS, THEM, go, sheet, act, back, after, advance, toast, drawScreen, drawSheet, drawModal, refreshList, dan, timLenh, searchBox, phim, loaiOf, TRONG, get S() { return S; }, get kho() { return kho; }, get hist() { return hist; }, set hist(v) { hist = v; }, get flowId() { return flowId; }, get F() { return F; }, get mode() { return mode; }, get busy() { return busy; }, set busy(v) { busy = v; }, coDan: () => sang && dan(), sangVai: v => sangVai(v), doiMay, lopVai, typeIn };
+  MO_RONG.forEach(f => f(X));
   const [first, fid, fv] = route(); if (fid) setFlow(fid); else if (fv) setFlow(DS_VAI[fv][0][1][0]);
   let at = 0; try { const [i, n] = (sessionStorage.getItem('biz-step') || '').split(':'); if (i === flowId) at = +n || 0; } catch { /* bỏ qua */ }
   open(first, first === 'flow' ? at : 0, first === 'flow' && !fid);
-  window.__demo = { get S() { return S; }, get busy() { return busy; }, get step() { return step; }, get flow() { return flowId; }, get goals() { return F.steps[step].a; }, get mode() { return mode; }, get dan() { return chiDan; }, get cho() { return cho; }, get kho() { return kho; }, get vai() { return vai; }, preset };
+  window.__demo = { vao, get S() { return S; }, get busy() { return busy; }, get step() { return step; }, get flow() { return flowId; }, get goals() { return F.steps[step].a; }, get mode() { return mode; }, get dan() { return chiDan; }, get cho() { return cho; }, get kho() { return kho; }, get vai() { return vai; }, preset };
 })();
