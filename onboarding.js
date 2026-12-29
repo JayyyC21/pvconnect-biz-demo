@@ -272,7 +272,8 @@ MO_RONG.push(X => {
       case 'o-tick': s.tick = s.tick ? 0 : 1; el.setAttribute('aria-checked', !!s.tick); $('[data-act="o-dongy"]').disabled = !(s.doc && s.tick); return true;
       case 'o-dongy': return di('o-tt');
       case 'o-mh': sheet('o-mohinh'); return true;
-      case 'o-mh-hai': case 'o-mh-mot': s.mh = a.slice(5); vua = 'mh'; sheet(null); ve(); vua = ''; return true;
+      case 'o-mh-hai': toast('Hai vai trò nằm ngoài phạm vi demo'); return true;
+      case 'o-mh-mot': s.mh = a.slice(5); vua = 'mh'; sheet(null); ve(); vua = ''; return true;
       case 'o-tt-ok': return di('o-tc');
       case 'o-tc-ok': return di('o-hs');
       case 'o-cc-ok': s.hs = O_HET.filter(x => x === 'ndd' || s.hs.includes(x)); sheet(null); ve(); return true;
