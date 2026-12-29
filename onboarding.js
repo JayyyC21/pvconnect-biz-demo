@@ -42,7 +42,7 @@ VAI.motk.luong = S => {
 const O_1 = { ...O_DAU(), tep: 1 }, O_2 = { ...O_1, d: oNhom('dk') }, O_3 = { ...O_2, doc: 1, tick: 1 }, O_4 = { ...O_3, d: [...O_2.d, ...oNhom('tt1')] },
   O_5 = { ...O_4, mh: 'mot', d: [...O_4.d, ...oNhom('tt2')] }, O_6 = { ...O_5, d: [...O_5.d, ...oNhom('tc')] }, O_7 = { ...O_6, anh: 1, d: [...O_6.d, ...oNhom('cc')], hs: ['ndd'] }, O_8 = { ...O_7, hs: O_HET };
 FLOWS['mtk-ho-so'] = {
-  title: 'Đăng ký và nộp hồ sơ', vai: 'motk', vao: 1, ketTieuDe: 'Đã nộp hồ sơ', ket: 'Bước tiếp theo là định danh trực tuyến.',
+  title: 'Đăng ký và nộp hồ sơ', vai: 'motk', vao: 1,
   groups: [['Bắt đầu đăng ký', 0, 2], ['Đăng ký doanh nghiệp', 3, 6], ['Thông tin tài khoản và tổ chức', 7, 10], ['Hồ sơ và phân vai trò', 11, 16]],
   steps: danhSo('MH', [
     { t: 'Trước đăng nhập', d: 'Khách chưa có tài khoản đăng ký ngay từ màn đầu tiên.', h: ['Bấm Đăng ký ngay'], a: ['o-dangky'], st: { screen: 'o-login' } },
@@ -66,7 +66,7 @@ FLOWS['mtk-ho-so'] = {
 };
 const O_D = { ...O_DAU(), d: ['dkkd', 'sdnd'] };
 FLOWS['mtk-dinh-danh'] = {
-  title: 'Định danh trực tuyến', vai: 'motk', noi: 1, ketTieuDe: 'Đã định danh xong', ket: 'Bước tiếp theo là ký số hợp đồng.',
+  title: 'Định danh trực tuyến', vai: 'motk',
   groups: [['Tìm hồ sơ', 0, 3], ['Kiểm tra hồ sơ', 4, 6], ['Quét căn cước', 7, 9], ['Quay khuôn mặt', 10, 11]],
   steps: danhSo('DD', [
     { t: 'Trước đăng nhập', d: 'Quay lại sau vẫn định danh tiếp được ngay từ màn đăng nhập.', h: ['Bấm Định danh tài khoản'], a: ['o-ddtk'], st: { screen: 'o-login' } },
@@ -85,7 +85,7 @@ FLOWS['mtk-dinh-danh'] = {
 };
 const O_K = { ...O_D, ks: 1 };
 FLOWS['mtk-ky-so'] = {
-  title: 'Ký số hợp đồng', vai: 'motk', vao: 1, ketTieuDe: 'Đã nộp đủ hồ sơ', ket: 'Ngân hàng phản hồi kết quả trong tối đa 02 giờ làm việc.',
+  title: 'Ký số hợp đồng', vai: 'motk', vao: 1,
   groups: [['Nhận hợp đồng', 0, 2], ['Cài app ký số', 3, 5], ['Ký trên app đối tác', 6, 8], ['Tải lên và hoàn tất', 9, 13]],
   steps: danhSo('KS', [
     { t: 'Xác thực OTP', d: 'Xác thực thêm một lần trước khi mở hợp đồng.', h: ['Bấm mã gợi ý'], a: ['o-ma'], st: { screen: 'o-otp', otp: 'ks', o: O_D } },

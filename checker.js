@@ -38,7 +38,7 @@ const buocMoLenh = [
   { t: 'Danh sách chờ duyệt', d: 'Lệnh kế toán vừa tạo nằm trên cùng.', h: ['Bấm vào lệnh cần duyệt'], a: ['cx'], st: { screen: 'c-ds' } }
 ];
 FLOWS.duyet = {
-  title: 'Phê duyệt lệnh', vai: 'duyet', vao: 2, xetLenh: [5, 'duyet'], ket: 'Lệnh đã duyệt. Kế toán thấy ngay chứng từ trong phần tra cứu.',
+  title: 'Phê duyệt lệnh', vai: 'duyet', vao: 2, xetLenh: [5, 'duyet'],
   groups: [['Tìm lệnh cần duyệt', 0, 2], ['Kiểm tra và phê duyệt', 3, 4], ['Kết quả', 5, 5]],
   steps: danhSo('PD', [...buocMoLenh,
     { t: 'Chi tiết giao dịch', d: 'Đủ thông tin để người duyệt đối chiếu trước khi quyết định.', h: ['Bấm Phê duyệt'], a: ['pheduyet'], cham: 1400, st: { screen: 'c-ct', lenh: 1 } },
@@ -47,7 +47,7 @@ FLOWS.duyet = {
 };
 const luongTuChoi = (ma, ok) => ({
   title: 'Từ chối lệnh', loai: ok ? 'Thành công' : 'Không thành công', vai: 'duyet', vao: 2, xetLenh: ok ? [5, 'tuchoi'] : [99, 'cho'],
-  ket: ok ? 'Lệnh đã bị từ chối. Kế toán chọn lại được các khoản nộp để tạo lệnh mới.' : 'Hệ thống chưa ghi nhận, lệnh vẫn nằm trong danh sách chờ duyệt.',
+
   groups: [['Tìm lệnh cần duyệt', 0, 2], ['Kiểm tra và từ chối', 3, 4], ['Kết quả', 5, 5]],
   steps: danhSo(ma, [...buocMoLenh,
     { t: 'Chi tiết giao dịch', d: 'Từ chối nằm dưới Phê duyệt, tách rõ hai quyết định.', h: ['Bấm Từ chối'], a: ['tuchoi'], cham: 1400, st: { screen: 'c-ct', lenh: 1 } },

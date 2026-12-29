@@ -126,7 +126,7 @@ const DICH_VU_TRANG_CHU = [['thue', 'Nộp thuế', 'svc-thue'], ['hoadon', 'Tha
 const FLOWS = {
   thue: {
     title: 'Nộp thuế nội địa', nhap: 'JF24686789',
-    ket: 'Lệnh nộp thuế 300,000,000 VND đã nằm trong danh sách chờ của người duyệt.',
+
     groups: [['Vào dịch vụ', 0, 3], ['Chọn khoản nộp', 4, 5], ['Kỳ thuế', 6, 8], ['Tạo lệnh', 9, 11]],
     steps: [
       { s: 'T-01', t: 'Trang chủ', d: 'Nộp thuế nằm ngay ô đầu tiên của lối tắt.', h: ['Bấm Nộp thuế'], a: ['svc-thue'], st: { screen: 'home' } },
@@ -156,7 +156,7 @@ const danhSo = (ma, l) => l.map((b, i) => ({ s: `${ma}-${String(i + 1).padStart(
 
 function luongTruocBa(loai, ma, tien, title, chiTiet) {
   return {
-    title, nhap: ma, ket: 'Lệnh nộp lệ phí trước bạ 100,000,000 VND đã được tạo và chờ người duyệt.',
+    title, nhap: ma,
     groups: [['Chọn loại lệ phí', 0, 1], ['Chọn khoản nộp', 2, 2], ['Kỳ thuế', 3, 4], ['Tạo lệnh', 5, 7]],
     steps: danhSo(tien, [
       { t: 'Chọn loại thuế', d: 'Lệ phí trước bạ đi thành luồng riêng, không cần chọn nơi thu.', h: ['Bấm Thanh toán lệ phí trước bạ'], a: ['opt-truocba'], st: { screen: 'loaithue' } },
@@ -176,7 +176,7 @@ function luongTim(loai, ma, tien, title) {
   const nhap = nd ? ma : NHOM_THUE[loai].ds[0][loai === 'xe' ? 'toKhai' : 'hoSo'];
   const n = nd ? 1 : 0;
   return {
-    title, nhap, ket: `Lệnh nộp ${nd ? 'thuế' : 'lệ phí trước bạ'} 100,000,000 VND đã được tạo và chờ người duyệt.`,
+    title, nhap,
     groups: [['Tìm khoản nộp', 0, 3], ['Kỳ thuế', 4, 5 + n], ['Tạo lệnh', 6 + n, 8 + n]],
     steps: danhSo(tien, [
       { t: 'Chọn loại thuế', d: 'Có sẵn mã thì đi thẳng, bỏ qua danh sách.', h: ['Bấm Tìm kiếm mã định danh khoản nộp'], a: ['opt-tim'], st: { screen: 'loaithue' } },
@@ -195,7 +195,7 @@ FLOWS['tim-xe'] = luongTim('xe', 'JF24687101', 'TX', 'Tìm lệ phí ô tô, xe 
 FLOWS['tim-dat'] = luongTim('dat', 'JF24688201', 'TD', 'Tìm lệ phí nhà đất');
 
 FLOWS['chung-tu'] = {
-  title: 'Tra cứu chứng từ thuế', ket: 'Chứng từ đã được tải về máy.', ketTieuDe: 'Hết luồng tra cứu',
+  title: 'Tra cứu chứng từ thuế',
   groups: [['Tìm giao dịch', 0, 2], ['Tải chứng từ', 3, 6]],
   steps: danhSo('C', [
     { t: 'Trang chủ', d: 'Tra cứu chứng từ nằm chung lối vào với nộp thuế.', h: ['Bấm Nộp thuế'], a: ['svc-thue'], st: { screen: 'home' } },
@@ -208,7 +208,7 @@ FLOWS['chung-tu'] = {
   ])
 };
 FLOWS['chung-tu-nhieu'] = {
-  title: 'Tải nhiều chứng từ', ketCham: 1900, ket: 'Chứng từ đã được tải về máy.', ketTieuDe: 'Hết luồng tra cứu',
+  title: 'Tải nhiều chứng từ',
   groups: [['Chọn giao dịch', 0, 1], ['Tải chứng từ', 2, 3]],
   steps: danhSo('CN', [
     { t: 'Chọn nhiều giao dịch', d: 'Chọn từng giao dịch, hoặc chọn tất cả một lần.', h: ['Bấm Chọn tất cả'], a: ['chonhet'], st: { screen: 'tracuu' } },

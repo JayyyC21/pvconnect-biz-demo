@@ -14,7 +14,7 @@
   /* ---------- Trạng thái ---------- */
   const LOC0 = { tk: '', tu: '', den: '', st: '', sd: '' };
   const blank = () => ({ screen: 'home', sheet: null, modal: null, target: 'JF24686222', tab: 0, picked: [], ky: {}, q: '', acc: 0, accTmp: 0, kyType: null, kyVal: '', created: false, order: null, lenh: null, lydo: '', o: O_DAU(), otp: null, misa: null, cam: null, tai: 0, kind: 'noidia', found: false, gd: null, chon: [], fmt: 'thuong', tuMan: null, loc: { ...LOC0 }, locTmp: { ...LOC0 } });
-  let S = blank(), mode = null, step = 0, sub = 0, busy = false, ended = false, hist = [];
+  let S = blank(), mode = null, step = 0, sub = 0, busy = false, hist = [];
   /* chiDan: đang làm sáng bước tiếp. cho: đang ở chỗ chưa chọn luồng con. Cả hai tắt nghĩa là người xem tự thao tác */
   let chiDan = true, cho = false;
   /* sang: chỉ làm sáng nút khi người xem đã chọn đi theo một luồng. Bấm trực tiếp thì không sáng gì */
@@ -506,7 +506,7 @@
     h.pop(); return h;
   }
   function jump(i) {
-    stopTimers(); ended = false; chiDan = true; cho = false; drawEnd();
+    stopTimers(); chiDan = true; cho = false;
     const prev = S.screen, dir = i < step ? 'back' : 'fwd';
     step = Math.max(0, Math.min(N - 1, i)); sub = 0; S = preset(step); hist = lichSu(step); dongBoKho();
     drawModal(); drawSheet(); drawScreen(prev === S.screen ? null : dir); refreshList(); goal(); panels();
@@ -532,7 +532,7 @@
   function sangVai(v) { setFlow(DS_VAI[v][0][1][0]); if (mode === 'free') { open('free'); } else open('flow', 0, true); lopVai(); }
   /* Đăng nhập, đăng xuất: vẫn là một người trên một máy, vào thẳng màn đích, không hiện lớp chuyển vai */
   function doiMay(v, man, dir, truoc = []) {
-    stopTimers(); setFlow(DS_VAI[v][0][1][0]); ended = false; drawEnd();
+    stopTimers(); setFlow(DS_VAI[v][0][1][0]);
     if (mode === 'flow') { cho = true; chiDan = false; step = 0; datSang(false); }
     S = Object.assign(blank(), { screen: S.screen }); go(man, dir, true); hist = truoc; ghiDuongDan(); oNhap(); goal(); panels();
   }
@@ -600,18 +600,22 @@
     if (!chiDan) return dinhVi();
     if (++sub < F.steps[step].a.length) { goal(); return panels(); }
     sub = 0;
-    if (step === N - 1) { ended = true; clearGoal(); return after(F.ketCham || 350, drawEnd); }
+    /* Hết luồng thì không chen màn nào vào giữa. Màn vừa mở thuộc luồng sau thì chỉ dẫn nối luôn sang đó, không thì để người trình bày tự bấm */
+    if (step === N - 1) {
+      const f = luongCua(); if (!f || f === flowId) return dinhVi(true);
+      setFlow(f); step = buocGan(); S = preset(step); hist = lichSu(step); save(); ghiDuongDan(); oNhap(); goal(); return panels();
+    }
     step++; save(); goal(); panels();
   }
   const clearGoal = () => document.querySelectorAll('.goal').forEach(e => e.classList.remove('goal', 'goi-y'));
   /* Gợi ý chỉ hiện khi cần: nút chính của màn đã tự nổi bật nên chờ lâu hơn, chỗ khác chờ người xem kịp nhìn màn mới */
   const CHO_GOI_Y = { chinh: 4000, khac: 1100 };
   function goal() {
-    clearGoal(); if (mode !== 'flow' || ended) return;
+    clearGoal(); if (mode !== 'flow') return;
     if (cho) return;
     if (!chiDan) return;
-    /* Màn kết quả: không có gì phải bấm, để người xem đọc rồi mới khép luồng */
-    if (!F.steps[step].a.length) return sang && after(3200, () => { if (!chiDan || S.sheet || S.modal) return; ended = true; drawEnd(); });
+    /* Màn kết quả: không có gì phải bấm */
+    if (!F.steps[step].a.length) return;
     const t = findGoal(); if (!t) return;
     t.classList.add('goal'); if (!sang) return;
     after(t.matches('.cta') ? CHO_GOI_Y.chinh : CHO_GOI_Y.khac, () => findGoal()?.classList.add('goi-y'));
@@ -640,11 +644,6 @@
   function toast(t, ok) { const e = $('#toast'); e.innerHTML = (ok ? I.xong : '') + t; e.className = ok ? 'on ok' : 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
   const ctl = (a, cls, t, x = '') => `<button type="button" data-ctl="${a}" class="${cls}" ${x}>${t}</button>`;
 
-  function drawEnd() {
-    const TT = DS_VAI[vai].flatMap(([, l]) => l), nx = TT[TT.indexOf(flowId) + 1], tv = F.tiep && VAI[FLOWS[F.tiep].vai];
-    $('#end-layer').innerHTML = !ended ? '' : `<div class="end"><div><h2>${F.ketTieuDe || 'Hết phần việc của ' + VAI[vai].ten.toLowerCase()}</h2><p>${F.ket}</p>
-      ${tv ? ctl('luong-' + F.tiep, 'p', 'Chuyển sang ' + tv.ten.toLowerCase()) : nx ? ctl('noi-' + nx, 'p', 'Tiếp: ' + FLOWS[nx].title) : ctl('free', 'p', 'Xem tự do')}${ctl('restart', 's', 'Xem lại từ đầu')}${ctl('vai-' + vai, 's', 'Chọn luồng khác')}</div></div>`;
-  }
   /* Cột phải chỉ có một việc để đọc: đang ở đâu, điều cần để ý, bấm gì tiếp */
   const stepInfo = () => { const s = F.steps[step]; return `<p class="count">Bước ${step + 1}/${N}</p><h2>${s.t}</h2><p class="note">${s.d}</p>${s.h.length ? `<p class="todo">${s.h[Math.min(sub, s.h.length - 1)]}</p>` : ''}`; };
   const phamVi = () => `<h2>Phạm vi xem tự do</h2><div class="pv">${PHAM_VI.map(([t, l]) => `<section><h3>${t}${l ? '' : '<em>Sắp có</em>'}</h3>${l ? `<ul class="luong">${l.map(([x, id]) => `<li>${ctl('vao-' + id, '', `<b>${x}</b>${I.right}`)}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div><p class="note">Các dịch vụ khác có hiện trong app nhưng chưa mở được.</p>${nutTiep()}`;
@@ -662,7 +661,7 @@
     return `<li class="${on ? 'on' : ''}">${ctl('luong-' + l[0], '', `<b>${t}</b>${I.right}`, on ? 'aria-current="true"' : '')}${on ? `${l.length > 1 ? `<div class="loai" role="group" aria-label="Loại">${l.map(id => ctl('luong-' + id, '', FLOWS[id].loai, `aria-pressed="${id === flowId}"`)).join('')}</div>` : ''}${chang ? stages() : ''}` : ''}</li>`;
   }).join('')}</ul>`;
   /* Làm xong phần của một vai khi đang tự bấm: đưa sẵn nút sang vai kế tiếp */
-  const nutTiep = () => { const n = S.screen === 'thanhcong' ? 'duyet' : null; return n && !(chiDan && sang) ? ctl('vai-' + n, 'p tiep-vai', 'Chuyển sang ' + VAI[n].ten.toLowerCase()) : ''; };
+  const nutTiep = () => { const n = S.screen === 'thanhcong' ? 'duyet' : null; return n ? ctl((dan() ? 'luong-' : 'vai-') + n, 'p tiep-vai', 'Chuyển sang ' + VAI[n].ten.toLowerCase()) : ''; };
   const thePhai = duoi => thePhai0(duoi) + nutTiep();
   const thePhai0 = duoi => cho ? `<div class="now"><h2>Chọn việc cần làm</h2><p class="note">Bấm thẳng trên điện thoại, hoặc chọn một luồng ${duoi ? 'bên dưới' : 'ở bên cạnh'}.</p></div>`
     : chiDan ? `<div class="now" aria-live="polite">${stepInfo()}</div>${pager()}`
@@ -674,7 +673,7 @@
     $('#vai-bar').innerHTML = thanhVai();
     const tab = $('#demo-tab'); tab.textContent = VAI[vai].ten; tab.className = VAI[vai].mau;
     const r = $('#right'), tiep = nutTiep(), kind = flow ? 'flow' : 'free' + tiep;
-    tab.classList.toggle('bao', !!tiep); if (tiep && isPhone() && tab.dataset.da !== S.screen) { tab.dataset.da = S.screen; after(900, () => toast('Bấm nút ở mép phải để sang vai kế tiếp')); }
+    tab.classList.toggle('bao', !!tiep); if (tiep && !flow && isPhone() && tab.dataset.da !== S.screen) { tab.dataset.da = S.screen; after(900, () => toast('Bấm nút ở mép phải để sang vai kế tiếp')); }
     if (flow || r.dataset.kind !== kind) r.innerHTML = `<div class="glass">${flow ? thePhai() : phamVi()}</div>`;
     r.dataset.kind = kind;
   }
@@ -703,7 +702,7 @@
   const ghiDuongDan = () => { try { history.replaceState(null, '', hashOf(mode)); } catch { /* bỏ qua */ } };
   let giuXet = false;
   function open(m, at = 0, chuaChon = false) {
-    stopTimers(); menu(false); mode = m; ended = false; cho = chuaChon; chiDan = !cho; datSang(m === 'flow' && !cho); drawEnd(); hist = [];
+    stopTimers(); menu(false); mode = m; cho = chuaChon; chiDan = !cho; datSang(m === 'flow' && !cho); hist = [];
     $('#overview').hidden = !!m; $('#stage').hidden = !m; document.body.dataset.mode = m || 'overview';
     if (location.hash !== hashOf(m)) try { location.hash = hashOf(m); } catch { /* bỏ qua */ }
     scrollTo(0, 0);
@@ -747,9 +746,8 @@
       const a = c.dataset.ctl;
       if (a === 'vai-x') return dongVai();
       if (a === 'nop-thue' || a === 'mo-tai-khoan') { setFlow(a === 'nop-thue' ? 'thue' : 'mtk-ho-so'); return open('flow', 0, true); }
-      if (a.startsWith('vai-')) { const v = a.slice(4); if (v === vai && !ended) return menu(false); menu(false); const cu = vai; if (v === cu) return open(mode, 0, true); return sangVai(v); }
+      if (a.startsWith('vai-')) { const v = a.slice(4); menu(false); return v === vai ? undefined : sangVai(v); }
       if (a === 'dan') { datSang(true); menu(false); jump(step); return save(); }
-      if (a.startsWith('noi-')) { setFlow(a.slice(4)); return open('flow', F.noi || 0); }
       if (a.startsWith('luong-')) { const cu = vai; setFlow(a.slice(6)); open('flow'); if (vai !== cu) lopVai(); return; }
       if (a.startsWith('vao-')) { menu(false); return vao(a.slice(4)); }
       if (a === 'free') { setFlow('thue'); return open('free'); }
@@ -762,7 +760,7 @@
       jump(a === 'prev' ? step - 1 : a === 'next' ? step + 1 : +a.slice(5)); return save();
     }
     const t = e.target.closest('#device [data-act]');
-    if (!mode || busy || ended) return;
+    if (!mode || busy) return;
     if (mode === 'flow' && !(chiDan && t?.classList.contains('goal'))) {
       if (!t) return e.target.closest('#device') && nudge();
       if (t.disabled) return;
