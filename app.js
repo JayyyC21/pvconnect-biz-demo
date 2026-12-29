@@ -718,6 +718,8 @@
     const w = $('#device-wrap');
     const k = isPhone() ? 1 : Math.max(.6, Math.min(1, (innerHeight - 104) / 836));
     w.style.setProperty('--k', k);
+    /* Máy hẹp hơn 360: thu nhỏ đều cả giao diện thay vì để chữ chèn nhau */
+    $('#device').style.zoom = isPhone() && innerWidth < 360 ? innerWidth / 360 : '';
   }
 
   /* Vuốt tấm trượt xuống để đóng, như app thật */

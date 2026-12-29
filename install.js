@@ -12,18 +12,34 @@
   const safari = isIOS && !inApp && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|YaBrowser|DuckDuckGo/.test(ua);
   const chrome = isAndroid && !inApp && /Chrome\/\d+/.test(ua) && !/; wv\)|SamsungBrowser|EdgA|OPR\/|Firefox|MiuiBrowser|coc_coc|CocCoc|UCBrowser|HuaweiBrowser|HeyTapBrowser|YaBrowser/.test(ua);
   const detected = isIOS ? (safari ? 'ios' : 'ios-other') : isAndroid ? (chrome ? 'android' : 'android-other') : '';
-  /* Mở từ màn hình chính iPhone: nội dung nằm dưới thanh trạng thái nên lấy đủ chiều cao màn hình máy.
-     Icon thêm từ bản cũ không có vùng này (inset = 0) thì giữ nguyên chiều cao trình duyệt báo, tránh cắt mất đáy. */
+  /* Mở từ màn hình chính iPhone: iOS vẽ nội dung dưới thanh trạng thái, nhưng nhiều bản iOS lại báo vùng xem thấp hơn màn hình
+     đúng bằng thanh trạng thái, để hở một dải ở đáy mà nội dung không vẽ tới được (bugs.webkit.org 313800).
+     Dải đó chỉ nhận màu nền trang, nên lấy màu ở mép dưới của màn đang hiện để tô cho liền, và bỏ khoảng đệm thanh Home vì dải đã thay chỗ. */
   if (navigator.standalone === true) {
     const r = document.documentElement, thu = document.createElement('i');
     thu.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
     document.body.append(thu);
-    const dat = () => {
-      const doc = matchMedia('(orientation: portrait)').matches, tren = thu.offsetHeight > 20;
-      r.classList.toggle('ios-full', doc && tren);
-      r.style.setProperty('--fullh', Math.max(innerHeight, screen.height) + 'px');
+    const doc = c => { const m = (c || '').match(/[\d.]+/g); return m ? [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]] : null; };
+    const mauDay = () => {
+      const lop = [];
+      for (const e of document.elementsFromPoint(12, innerHeight - 1)) {
+        if (e === r || e === document.body || e.closest('#backdrop')) continue;
+        const k = getComputedStyle(e), g = k.backgroundImage.includes('gradient') && k.backgroundImage.match(/rgba?\([^)]*\)/g);
+        const m = doc(g ? g[g.length - 1] : k.backgroundColor);
+        let mo = 1; for (let x = e; x && x !== document.body; x = x.parentElement) mo *= +getComputedStyle(x).opacity;
+        if (m && m[3] * mo > .01) { lop.push([m[0], m[1], m[2], m[3] * mo]); if (m[3] * mo > .99) break; }
+      }
+      return lop.reduceRight((n, m) => n.map((v, i) => Math.round(m[i] * m[3] + v * (1 - m[3]))), [251, 250, 247]);
     };
-    dat(); addEventListener('resize', dat); addEventListener('pageshow', dat); setTimeout(dat, 400);
+    let ho = false, cu = '';
+    const to = () => { if (!ho || document.hidden) return; const m = `rgb(${mauDay()})`; if (m !== cu) { r.style.backgroundColor = cu = m; r.style.setProperty('--day', m); } };
+    const dat = () => {
+      const dung = matchMedia('(orientation: portrait)').matches, tren = thu.offsetHeight;
+      ho = dung && tren > 20 && screen.height - innerHeight > 20;
+      r.classList.toggle('ios-ho', ho); if (!ho) r.style.backgroundColor = cu = '';
+      to();
+    };
+    dat(); addEventListener('resize', dat); addEventListener('pageshow', dat); setTimeout(dat, 400); setInterval(to, 80);
   }
   let framed = true; try { framed = window.top !== window.self; } catch { /* bị chặn nghĩa là đang nằm trong khung */ }
   const link = framed ? 'https://claude.ai/artifact/4ZH6zn5c2Ktu1y8tvi23ER' : location.origin + location.pathname;
