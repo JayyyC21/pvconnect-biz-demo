@@ -12,6 +12,19 @@
   const safari = isIOS && !inApp && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|YaBrowser|DuckDuckGo/.test(ua);
   const chrome = isAndroid && !inApp && /Chrome\/\d+/.test(ua) && !/; wv\)|SamsungBrowser|EdgA|OPR\/|Firefox|MiuiBrowser|coc_coc|CocCoc|UCBrowser|HuaweiBrowser|HeyTapBrowser|YaBrowser/.test(ua);
   const detected = isIOS ? (safari ? 'ios' : 'ios-other') : isAndroid ? (chrome ? 'android' : 'android-other') : '';
+  /* Mở từ màn hình chính iPhone: nội dung nằm dưới thanh trạng thái nên lấy đủ chiều cao màn hình máy.
+     Icon thêm từ bản cũ không có vùng này (inset = 0) thì giữ nguyên chiều cao trình duyệt báo, tránh cắt mất đáy. */
+  if (navigator.standalone === true) {
+    const r = document.documentElement, thu = document.createElement('i');
+    thu.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';
+    document.body.append(thu);
+    const dat = () => {
+      const doc = matchMedia('(orientation: portrait)').matches, tren = thu.offsetHeight > 20;
+      r.classList.toggle('ios-full', doc && tren);
+      r.style.setProperty('--fullh', Math.max(innerHeight, screen.height) + 'px');
+    };
+    dat(); addEventListener('resize', dat); addEventListener('pageshow', dat); setTimeout(dat, 400);
+  }
   let framed = true; try { framed = window.top !== window.self; } catch { /* bị chặn nghĩa là đang nằm trong khung */ }
   const link = framed ? 'https://claude.ai/artifact/4ZH6zn5c2Ktu1y8tvi23ER' : location.origin + location.pathname;
   const SKIP = 'biz-guide-skip';

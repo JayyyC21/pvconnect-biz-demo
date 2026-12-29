@@ -731,3 +731,6 @@ h1.giua{margin:8px 0 0}.s-o-otp .otp-d{color:#82869e;margin-top:16px}.s-o-otp .o
 @media (prefers-reduced-motion:reduce){#device *,#device *:before,#device *:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}#device .gyb{animation-delay:2.4s!important}}
 #device.doi-app #toast{opacity:0;transition:none}
 .to .sh-scroll>.box.fill{margin-top:4px}
+@media (max-width:767px){
+  .ios-full body:not([data-mode=overview]),.ios-full #device-wrap,.ios-full #device,.ios-full #demo-menu.open,.ios-full #guide,.ios-full #backdrop{height:var(--fullh);bottom:auto}
+}
