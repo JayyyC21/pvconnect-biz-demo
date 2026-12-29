@@ -64,11 +64,15 @@ const CHUNG_TU = [
 ];
 const MAT_KHAU_TEP = 'passwordpvcb@';
 
-const NHOM_NGAN_SACH = [0, 1, 2].map(() => ([
-  ['Kho bạc nhà nước thu', '7111 - Kho bạc nhà nước'],
-  ['Tài khoản thu ngân sách nhà nước', '1102'],
-  ['Cơ quan thu thuế', '2323 - Tổng cục thuế'],
-  ['Mã địa bàn hành chính', '2233']
+const NHOM_NGAN_SACH = [
+  ['7111 - Kho bạc nhà nước', '1102', '2323 - Tổng cục thuế', '2233'],
+  ['7112 - Kho bạc nhà nước Hà Nội', '1103', '2324 - Cục thuế Hà Nội', '2234'],
+  ['7113 - Kho bạc nhà nước Bắc Ninh', '1104', '2325 - Cục thuế Bắc Ninh', '2235']
+].map(([kb, tk, cq, db]) => ([
+  ['Kho bạc nhà nước thu', kb],
+  ['Tài khoản thu ngân sách nhà nước', tk],
+  ['Cơ quan thu thuế', cq],
+  ['Mã địa bàn hành chính', db]
 ]));
 
 const THONG_TIN_THUE = [

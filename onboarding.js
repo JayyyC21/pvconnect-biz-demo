@@ -10,7 +10,7 @@ const O_O = {
   gthieu: ['Mã nhân viên giới thiệu (nếu có)', 'NV000123', 'Nhập mã nhân viên', 'gt'],
   htpl: ['Hình thức pháp lý', 'Công ty TNHH', 'Chọn hình thức pháp lý', 'tt1'], lvkd: ['Lĩnh vực kinh doanh', 'Bán lẻ hàng tiêu dùng', 'Chọn lĩnh vực', 'tt1'],
   sndd: ['Số người đại diện pháp luật của Tổ chức', '1', '0', 'tt2'], suq: ['Số người uỷ quyền của người đại diện pháp luật', '1', '0', 'tt2'], cn: ['Chi nhánh mở', 'CHI NHANH HA NOI', 'Chọn chi nhánh mở', 'tt2'],
-  dthu: ['Doanh thu năm gần nhất', 'Dưới 10 tỷ', 'Chọn khoảng doanh thu', 'tc'], emtc: ['Email tổ chức', 'congty@example.com', 'Nhập email', 'tc'], sdtc: ['Số điện thoại tổ chức', '0240000000', 'Nhập số điện thoại', 'tc'],
+  dthu: ['Doanh thu năm gần nhất', '20-500 tỷ', 'Chọn khoảng doanh thu', 'tc'], emtc: ['Email tổ chức', 'congty@example.com', 'Nhập email', 'tc'], sdtc: ['Số điện thoại tổ chức', '0240000000', 'Nhập số điện thoại', 'tc'],
   ddkd: ['Địa điểm kinh doanh', O_DC, 'Nhập địa chỉ', 'tc'], cvu: ['Chức vụ', 'Tổng Giám đốc', 'Chọn chức vụ', 'tc'],
   hhan: ['Ngày hết hạn', '01/01/2033', 'dd/mm/yyyy', 'cc'], cvu2: ['Chức vụ', 'Tổng Giám đốc', 'Chọn chức vụ', 'cc'], dcll: ['Địa chỉ liên lạc', O_DC, 'Nhập địa chỉ liên lạc', 'cc'], ttct: ['Tình trạng cư trú', 'Người cư trú', 'Chọn tình trạng cư trú', 'cc'],
   em2: ['Email', 'nguyenvana@example.com', 'Nhập email', 'cc'], sdt2: ['Số điện thoại', '0910000456', 'Nhập số điện thoại', 'cc'],
