@@ -482,7 +482,6 @@ button.ck{display:flex;align-items:center;gap:10px;padding:8px;margin:-8px 0 -8p
 .otp{display:grid;grid-template-columns:repeat(6,44px);justify-content:center;gap:8px;margin-top:40px}.otp b{height:36px;border-bottom:2px solid var(--yel);text-align:center;font-size:20px;line-height:28px;font-weight:600;color:var(--ink2)}
 #oma b{border-color:var(--line)}#oma b.co{border-color:var(--yel)}#oma b:first-child:not(.co),#oma b.co+b:not(.co){border-color:var(--blue)}
 .otp-h{text-align:center;font-weight:600;margin-top:24px}.otp-h b{color:var(--blue);font-weight:600}.mp{color:#4c8f12!important}
-.fid{position:absolute;left:50%;top:50%;width:144px;height:144px;margin:-72px;border-radius:16px;background:rgba(222,222,226,.94);display:grid;place-items:center;align-content:center;gap:16px;font-size:16px;animation:pop .2s var(--ease)}.fid b{font-weight:600}.fid img{animation:mat 1.1s ease-in-out infinite}@keyframes mat{50%{transform:scale(1.08);opacity:.65}}
 .ld{display:block;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:24px;cursor:text}.ld span{font-size:12px;line-height:16px;letter-spacing:.3px}.ld textarea{display:block;width:100%;border:0;padding:0;margin-top:4px;resize:none;background:none;font:600 16px/24px var(--font);color:var(--blue);outline:0;-webkit-user-select:text;user-select:text}.ld textarea::placeholder{color:#a0a3bd;opacity:1}.ld textarea[readonly]{pointer-events:none}.ld small{display:block;text-align:right;color:var(--mute);font-size:14px}.ld small b{font-weight:400}.ld:focus-within{border-color:var(--blue)}
 .s-c-tuchoi:has(.kb) .bar{bottom:calc(224px + var(--hb));padding-bottom:16px;background:none;box-shadow:none}
 #toast.loi i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e23b3b;font:600 15px/1 var(--font)}
@@ -694,14 +693,15 @@ h1.giua{margin:8px 0 0}.s-o-otp .otp-d{color:#82869e;margin-top:16px}.s-o-otp .o
 @keyframes theVao{0%,45%{scale:.88;border-radius:44px;animation-timing-function:cubic-bezier(.3,0,.1,1)}100%{scale:1;border-radius:44px}}
 @keyframes theRa{0%{scale:1;border-radius:44px;animation-timing-function:cubic-bezier(.3,0,.1,1)}40%,100%{scale:.88;border-radius:44px}}
 @keyframes truotVao{from{translate:93% 0}}@keyframes truotRa{to{translate:-93% 0}}@keyframes truotVaoN{from{translate:-93% 0}}@keyframes truotRaN{to{translate:93% 0}}
-/* Face ID: khung theo Figma, nhịp theo iPhone: nhận mặt, vòng quét, dấu xong */
-.fid{border-radius:12px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);gap:8px;line-height:24px;color:#1b1d29;perspective:300px;animation:fidVao .34s cubic-bezier(.3,1.3,.5,1)}@keyframes fidVao{from{transform:scale(.82);opacity:0}}
-.fmat{fill:none;stroke:#82869e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.fmat>*{transform-box:view-box;transform-origin:50% 49.400%}
-.goc,.mat{transition:opacity .26s,transform .4s var(--ease)}.mat{animation:nhinMat .8s .08s ease-in-out both}@keyframes nhinMat{30%{transform:translateX(-4px) scaleX(.86)}68%{transform:translateX(4px) scaleX(.86)}}.goc{animation:gocMat .8s .08s ease-in-out both}@keyframes gocMat{50%{transform:scale(.94)}}
-.vong1,.vong2,.dau{opacity:0}.vong1,.vong2{stroke-dasharray:62 121}
-.quay .goc{animation:none;opacity:0;transform:rotate(45deg) scale(.92)}.quay .mat{animation:none;opacity:0;transform:scale(.7)}
-.quay .vong1{animation:hienVong .22s forwards,xoayV .85s linear infinite}.quay .vong2{animation:hienVong .22s forwards,xoayV .85s linear infinite reverse}@keyframes hienVong{to{opacity:.9}}@keyframes xoayV{to{transform:rotate(360deg)}}
-.xong .vong1{animation:none;opacity:1;stroke-dasharray:none}.xong .vong2{animation:none;opacity:0}.xong .dau{opacity:1;stroke-dasharray:1;animation:veDau .32s cubic-bezier(.3,0,.2,1) both}@keyframes veDau{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* Face ID: theo bản demo PVConnect */
+.fid{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px;border-radius:26px;background:rgba(242,242,247,.78);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 10px 40px rgba(0,0,0,.12);display:grid;place-items:center;align-content:center;gap:14px;font-size:17px;line-height:22px;color:#1c1c1e;animation:fidin .32s cubic-bezier(.2,.9,.3,1.15) both}.fid b{font-weight:600}
+@keyframes fidin{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+.fidg{fill:none;stroke:#1c1c1e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.brk{transform-origin:32px 32px;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .25s}
+.fc{animation:fidlook 1.1s ease-in-out infinite;transition:opacity .15s}@keyframes fidlook{0%,100%{transform:translateX(0)}30%{transform:translateX(-2.5px)}70%{transform:translateX(2.5px)}}
+.ring{stroke-dasharray:176;stroke-dashoffset:176;opacity:0;transform:rotate(-90deg);transform-origin:32px 32px}.chk{stroke-dasharray:40;stroke-dashoffset:40;opacity:0}
+.fid.done .fc{opacity:0}.fid.done .brk{transform:scale(.6) rotate(45deg);opacity:0}.fid.done .ring,.fid.done .chk{stroke:#34c759;opacity:1;stroke-dashoffset:0}
+.fid.done .ring{transition:stroke-dashoffset .4s .12s cubic-bezier(.4,0,.2,1),opacity .1s .12s}.fid.done .chk{transition:stroke-dashoffset .3s .42s ease-out,opacity .01s .42s}
 @media (prefers-reduced-motion:reduce){#device *,#device *:before,#device *:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}#device .gyb{animation-delay:2.4s!important}}
 #device.doi-app #toast{opacity:0;transition:none}
 .to .sh-scroll>.box.fill{margin-top:4px}
